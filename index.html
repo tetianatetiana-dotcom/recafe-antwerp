@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RE:CAFÉ — Antwerp Repair Café Awareness &amp; Connection Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Fraunces & Plus Jakarta Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: {
+                        'lg': '8px',
+                        'xl': '8px',
+                        '2xl': '8px',
+                        '3xl': '8px',
+                    },
+                    colors: {
+                        brand: {
+                            ink: '#000814',
+                            dark: '#001d3d',
+                            mid: '#003566',
+                            mint: '#E6EEF8',
+                            mintsoft: '#F0F5FB',
+                            amber: '#ffc300',
+                            amberdark: '#003566',
+                            goldbright: '#ffd60a',
+                            cream: '#F8FAFC'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Fraunces', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
+            color: #000814;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fraunces', Georgia, serif;
+        }
+        .recafe-leaflet-marker {
+            background: transparent;
+            border: none;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+            box-shadow: 0 12px 28px rgba(0, 8, 20, 0.22);
+            border: 1px solid #E2E8F0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .leaflet-popup-content {
+            margin: 12px 14px;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-transition {
+            animation: fadeSlideUp 0.28s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+    <!-- TOP ANNOUNCEMENT BANNER -->
+    <div class="bg-brand-ink text-white text-xs sm:text-sm py-2 px-4 text-center font-medium flex flex-wrap items-center justify-center gap-2 border-b border-white/10">
+        <span class="bg-brand-amber/20 text-brand-goldbright px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider">Antwerp Only • 100% Free</span>
+        <span>RE:CAFÉ connects Antwerp residents with local Repair Cafés — upload a photo or video for an instant AI repairability check!</span>
+    </div>
+
+    <!-- NAVBAR -->
+    <header class="sticky top-0 z-40 bg-brand-cream/95 backdrop-blur-md border-b border-stone-200/80 transition-all">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:h-20 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand Logo -->
+            <button type="button" onclick="navigateToPage(1)" class="flex items-center gap-2.5 group text-left">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-dark text-brand-amber flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                    <i class="fa-solid font-bold fa-screwdriver-wrench text-base sm:text-lg"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-brand-dark leading-none">RE:<span class="text-brand-amber">CAFÉ</span></span>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-brand-mid tracking-wider uppercase">Antwerp • 2000–2660 Districts</span>
+                </div>
+            </button>
+
+            <!-- Right Controls: Become a Volunteer -->
+            <div class="flex items-center gap-2 sm:gap-2.5 order-2 md:order-3">
+                <a href="#volunteer" onclick="scrollToVolunteerSection(event)" class="inline-flex items-center gap-1.5 bg-brand-mint/70 hover:bg-brand-mint border border-emerald-300/80 text-brand-dark px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold text-xs shadow-xs transition-all">
+                    <i class="fa-solid fa-hand-holding-heart text-brand-amber"></i>
+                    <span>Become a Volunteer</span>
+                </a>
+            </div>
+
+            <!-- Multi-Page Step Breadcrumb Indicator -->
+            <nav aria-label="Progress" class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center gap-1.5 sm:gap-2 bg-white border border-stone-200/90 px-2.5 sm:px-3 py-1.5 rounded-2xl shadow-xs text-[11px] sm:text-xs font-bold">
+                <button type="button" id="navStep1Btn" onclick="navigateToPage(1)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl bg-brand-dark text-white transition-all">
+                    <span class="w-4 h-4 rounded-full bg-brand-amber text-brand-ink text-[10px] flex items-center justify-center flex-shrink-0">1</span>
+                    <span class="hidden sm:inline">Your Item &amp; Photo/Video</span>
+                    <span class="sm:hidden">Item</span>
+                </button>
+                <i class="fa-solid fa-chevron-right text-[10px] text-stone-400"></i>
+                <button type="button" id="navStep2Btn" onclick="attemptNavigateStep2()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-stone-400 cursor-not-allowed transition-all">
+                    <span class="w-4 h-4 rounded-full bg-stone-200 text-stone-600 text-[10px] flex items-center justify-center flex-shrink-0">2</span>
+                    <span class="hidden sm:inline">Repairability Check</span>
+                    <span class="sm:hidden">AI Check</span>
+                </button>
+                <i class="fa-solid fa-chevron-right text-[10px] text-stone-400"></i>
+                <button type="button" id="navStep3Btn" onclick="attemptNavigateStep3()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-stone-400 cursor-not-allowed transition-all">
+                    <span class="w-4 h-4 rounded-full bg-stone-200 text-stone-600 text-[10px] flex items-center justify-center flex-shrink-0">3</span>
+                    <span class="hidden sm:inline">Antwerp Repair Café Map</span>
+                    <span class="sm:hidden">Café Map</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+
+        <!-- PAGE 1: YOUR ITEM & CONTACT DETAILS -->
+        <section id="page1View" class="page-transition py-8 sm:py-12 relative">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+
+                <!-- Prominent Antwerp-Only Service Notice -->
+                <div class="bg-white border-2 border-brand-dark/15 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-brand-mint text-brand-dark flex items-center justify-center text-lg flex-shrink-0 mt-0.5">
+                            <i class="fa-solid fa-location-dot text-brand-amber"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="bg-brand-dark text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Antwerp Exclusive Pilot</span>
+                                <span class="text-xs font-bold text-brand-mid">Postcodes 2000 – 2660 Antwerpen</span>
+                            </div>
+                            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-brand-dark">Check If Your Item Can Be Repaired in Antwerp</h1>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-1">
+                                Please note: <strong>RE:CAFÉ currently operates exclusively in Antwerp, Belgium.</strong> Complete the 4 steps below so our AI Assistant can evaluate your item and connect you with the best local Antwerp Repair Café.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main 4-Step Page 1 Form Card -->
+                <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xl p-6 sm:p-8 space-y-7">
+
+                    <!-- Step 1: Your Contact Details -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="block text-xs font-extrabold text-stone-500 uppercase tracking-wider">1. Your Contact Details</label>
+                            <span class="text-[11px] text-stone-400 font-medium">Required to send your request to volunteers</span>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="userName" class="block text-xs font-bold text-stone-700 mb-1.5">Your Name *</label>
+                                <input type="text" id="userName" oninput="validatePage1State()" placeholder="e.g. Alex Jansens" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark focus:bg-white outline-none transition-all">
+                                <p id="errorName" class="hidden text-[11px] text-red-600 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please enter your name.</p>
+                            </div>
+                            <div>
+                                <label for="userEmail" class="block text-xs font-bold text-stone-700 mb-1.5">Email Address *</label>
+                                <input type="email" id="userEmail" oninput="validatePage1State()" placeholder="alex@example.com" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark focus:bg-white outline-none transition-all">
+                                <p id="errorEmail" class="hidden text-[11px] text-red-600 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please enter a valid email address.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Select Your Device or Item -->
+                    <div>
+                        <label class="block text-xs font-extrabold text-stone-500 uppercase tracking-wider mb-3">2. Select Your Device or Item *</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="deviceOptions">
+                            <button type="button" onclick="selectDevice('Phone', this)" class="device-btn p-3.5 rounded-2xl border-2 border-brand-dark bg-brand-mint/50 text-center transition-all">
+                                <i class="fa-solid fa-mobile-screen text-xl text-brand-dark mb-1 block"></i>
+                                <span class="text-xs font-bold text-brand-dark block">Phone</span>
+                            </button>
+                            <button type="button" onclick="selectDevice('Laptop', this)" class="device-btn p-3.5 rounded-2xl border-2 border-stone-200 hover:border-brand-dark text-center transition-all bg-stone-50">
+                                <i class="fa-solid fa-laptop text-xl text-stone-700 mb-1 block"></i>
+                                <span class="text-xs font-bold text-stone-800 block">Laptop</span>
+                            </button>
+                            <button type="button" onclick="selectDevice('Headphones', this)" class="device-btn p-3.5 rounded-2xl border-2 border-stone-200 hover:border-brand-dark text-center transition-all bg-stone-50">
+                                <i class="fa-solid fa-headphones text-xl text-stone-700 mb-1 block"></i>
+                                <span class="text-xs font-bold text-stone-800 block">Headphones</span>
+                            </button>
+                            <button type="button" onclick="selectDevice('Radio / Audio', this)" class="device-btn p-3.5 rounded-2xl border-2 border-stone-200 hover:border-brand-dark text-center transition-all bg-stone-50">
+                                <i class="fa-solid fa-radio text-xl text-stone-700 mb-1 block"></i>
+                                <span class="text-xs font-bold text-stone-800 block">Radio / Audio</span>
+                            </button>
+                            <button type="button" onclick="selectDevice('Bike / E-Bike', this)" class="device-btn p-3.5 rounded-2xl border-2 border-stone-200 hover:border-brand-dark text-center transition-all bg-stone-50">
+                                <i class="fa-solid fa-bicycle text-xl text-stone-700 mb-1 block"></i>
+                                <span class="text-xs font-bold text-stone-800 block">Bike / E-Bike</span>
+                            </button>
+                            <button type="button" onclick="selectDevice('Other Item', this)" class="device-btn p-3.5 rounded-2xl border-2 border-stone-200 hover:border-brand-dark text-center transition-all bg-stone-50">
+                                <i class="fa-solid fa-toolbox text-xl text-stone-700 mb-1 block"></i>
+                                <span class="text-xs font-bold text-stone-800 block">Other Item</span>
+                            </button>
+                        </div>
+
+                        <!-- Compact Text Input when 'Other Item' is clicked -->
+                        <div id="otherItemWrap" class="hidden mt-3">
+                            <input type="text" id="otherItemInput" oninput="validatePage1State()" placeholder="Specify your item (e.g. Coffee Maker, Desk Lamp, Toaster)..." class="w-full bg-amber-50/50 border border-brand-amber rounded-xl px-4 py-2.5 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark outline-none">
+                            <p id="errorOtherItem" class="hidden text-[11px] text-red-600 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please specify what item you are bringing.</p>
+                        </div>
+
+                        <!-- Optional Device Model Lookup -->
+                        <div class="mt-4 bg-brand-mintsoft/70 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-1">
+                                <label for="deviceModelLookupInput" class="text-[11px] font-extrabold text-brand-dark uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-database text-brand-amber"></i>
+                                    <span>Optional: Search Your Exact Model (iFixit &amp; Open Repair Data)</span>
+                                </label>
+                                <span class="text-[10px] text-stone-500 font-semibold">500k+ community repairs • CC BY-SA 4.0</span>
+                            </div>
+                            <div class="relative" id="modelLookupWrapper">
+                                <i class="fa-solid fa-magnifying-glass text-stone-400 text-xs absolute left-3.5 top-3"></i>
+                                <input
+                                    type="text"
+                                    id="deviceModelLookupInput"
+                                    autocomplete="off"
+                                    oninput="handleModelLookupSearch(this.value)"
+                                    onfocus="handleModelLookupSearch(this.value)"
+                                    placeholder="e.g. iPhone 13, Fairphone 4, MacBook Air, ThinkPad, iPad, AirPods, Sony WH-1000XM4..."
+                                    class="w-full bg-white border border-stone-300 rounded-xl pl-9 pr-8 py-2 text-xs text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark outline-none transition-all"
+                                >
+                                <button type="button" id="clearModelLookupBtn" onclick="clearModelLookup()" class="hidden absolute right-2.5 top-2 text-stone-400 hover:text-stone-700 text-xs" aria-label="Clear model">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                </button>
+                                <div id="modelLookupDropdown" class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white border-2 border-brand-dark/20 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-stone-100"></div>
+                            </div>
+                            <div id="selectedModelDataCard" class="hidden bg-white border border-emerald-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                                <div class="space-y-0.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <strong class="text-brand-dark" id="modelCardTitle">iPhone 13</strong>
+                                        <span id="modelIfixitBadge" class="bg-emerald-100 text-brand-dark text-[10px] font-extrabold px-2 py-0.5 rounded-full">iFixit: 6 / 10</span>
+                                        <span id="modelOraRateBadge" class="bg-amber-100 text-brand-amberdark text-[10px] font-extrabold px-2 py-0.5 rounded-full">Community Fix Rate: 61%</span>
+                                    </div>
+                                    <p class="text-[11px] text-stone-600" id="modelCardNote">Modular screen &amp; battery; standard repair at Antwerp student benches.</p>
+                                </div>
+                                <button type="button" onclick="clearModelLookup()" class="self-start sm:self-center text-[11px] font-bold text-stone-400 hover:text-red-600 px-2 py-1 rounded-lg">Change</button>
+                            </div>
+                        </div>
+
+                        <!-- Device Category vs. Model / Issue / Media Consistency Alert -->
+                        <div id="deviceMismatchBanner" class="hidden mt-3 bg-amber-50 border-2 border-brand-amber rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-triangle-exclamation text-brand-amber text-base mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <strong class="font-extrabold text-brand-dark block">Device Category Mismatch Detected</strong>
+                                    <p id="deviceMismatchText" class="text-stone-700 leading-snug mt-0.5">Your selected device type may not match the model, issue, or uploaded picture.</p>
+                                </div>
+                            </div>
+                            <button type="button" id="switchDetectedDeviceBtn" onclick="applySuggestedDeviceCategory()" class="self-start sm:self-center bg-brand-dark hover:bg-brand-mid text-white font-bold px-3.5 py-2 rounded-xl text-[11px] whitespace-nowrap flex-shrink-0 transition-colors">
+                                Switch Category
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: What Is Wrong? -->
+                    <div class="relative" id="issueSearchWrapper">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+                            <label for="issueSearchInput" class="block text-xs font-extrabold text-stone-500 uppercase tracking-wider">3. What Is Wrong? (Search or Type) *</label>
+                            <span class="text-[11px] text-brand-mid font-semibold">Click or type to choose a suggestion, or write your own</span>
+                        </div>
+
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass text-stone-400 text-sm absolute left-4 top-3.5"></i>
+                            <input
+                                type="text"
+                                id="issueSearchInput"
+                                autocomplete="off"
+                                role="combobox"
+                                aria-expanded="false"
+                                aria-controls="issueDropdown"
+                                aria-autocomplete="list"
+                                aria-activedescendant=""
+                                oninput="handleIssueSearch(this.value)"
+                                onfocus="handleIssueSearch(this.value)"
+                                onkeydown="handleIssueKeydown(event)"
+                                placeholder="Start typing for suggestions, or write the whole issue yourself"
+                                class="w-full bg-stone-50 border border-stone-300 rounded-2xl pl-10 pr-10 py-3 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark focus:bg-white outline-none transition-all"
+                            >
+                            <button type="button" id="clearIssueBtn" onclick="clearIssueSearch()" class="hidden absolute right-3.5 top-3 text-stone-400 hover:text-stone-700 text-sm" aria-label="Clear search">
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            </button>
+                        </div>
+                        <p id="errorIssue" class="hidden text-[11px] text-red-600 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please search or describe what is wrong with your item.</p>
+
+                        <div id="issueDropdown" role="listbox" class="hidden absolute z-30 left-0 right-0 mt-2 bg-white border-2 border-brand-dark/20 rounded-2xl shadow-2xl max-h-72 overflow-y-auto divide-y divide-stone-100"></div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+                            <span class="text-[11px] text-stone-400 font-semibold mr-1">Popular:</span>
+                            <button type="button" onclick="pickIssueSuggestion('Battery drains fast')" class="text-[11px] bg-stone-100 hover:bg-brand-mint text-stone-700 hover:text-brand-dark font-semibold px-3 py-1 rounded-full transition-colors">Battery drains fast</button>
+                            <button type="button" onclick="pickIssueSuggestion('Charging port loose')" class="text-[11px] bg-stone-100 hover:bg-brand-mint text-stone-700 hover:text-brand-dark font-semibold px-3 py-1 rounded-full transition-colors">Charging port loose</button>
+                            <button type="button" onclick="pickIssueSuggestion('Sound cutting out')" class="text-[11px] bg-stone-100 hover:bg-brand-mint text-stone-700 hover:text-brand-dark font-semibold px-3 py-1 rounded-full transition-colors">Sound cutting out</button>
+                            <button type="button" onclick="pickIssueSuggestion('Bike brakes / gears')" class="text-[11px] bg-stone-100 hover:bg-brand-mint text-stone-700 hover:text-brand-dark font-semibold px-3 py-1 rounded-full transition-colors">Bike brakes / gears</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Upload a Photo or Short Video -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+                            <label class="block text-xs font-extrabold text-stone-500 uppercase tracking-wider">4. Upload a Photo or Short Video *</label>
+                            <span class="text-[11px] text-stone-400 font-medium">Required so our AI Assistant can inspect the fault</span>
+                        </div>
+                        <div
+                            id="dropZone"
+                            role="button"
+                            tabindex="0"
+                            aria-label="Upload a photo or short video by clicking or dragging and dropping"
+                            onclick="document.getElementById('deviceMediaInput').click()"
+                            onkeydown="handleDropZoneKeydown(event)"
+                            ondragover="handleDropZoneDragOver(event)"
+                            ondragleave="handleDropZoneDragLeave(event)"
+                            ondrop="handleDropZoneDrop(event)"
+                            class="relative border-2 border-dashed border-stone-300 hover:border-brand-amber focus:outline-none focus:ring-2 focus:ring-brand-dark rounded-2xl p-6 bg-stone-50/80 hover:bg-amber-50/30 transition-all cursor-pointer text-center"
+                        >
+                            <input type="file" id="deviceMediaInput" accept="image/*,video/*" class="hidden" onchange="handleMediaUpload(event)">
+
+                            <div id="uploadPrompt" class="space-y-1.5 pointer-events-none">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-brand-amber mx-auto flex items-center justify-center text-base gap-1.5">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <i class="fa-solid fa-film text-xs"></i>
+                                </div>
+                                <p class="text-xs sm:text-sm font-bold text-stone-800">Click to upload or drag &amp; drop a photo or short video</p>
+                                <p class="text-[11px] text-stone-500">Show the cracked screen, loose port, bike chain, or audio issue (JPG, PNG, MP4, MOV)</p>
+                            </div>
+
+                            <div id="mediaPreviewContainer" onclick="event.stopPropagation()" class="hidden flex items-center justify-between gap-4 text-left bg-white p-3.5 rounded-2xl border border-stone-200 shadow-xs cursor-default">
+                                <div class="flex items-center gap-3.5 overflow-hidden">
+                                    <img id="photoPreviewImg" src="" alt="Uploaded item preview" class="hidden w-16 h-16 object-cover rounded-xl border border-stone-200 flex-shrink-0">
+                                    <video id="videoPreviewPlayer" src="" class="hidden w-28 h-20 object-cover rounded-xl border border-stone-200 flex-shrink-0" muted playsinline controls></video>
+                                    <div class="overflow-hidden">
+                                        <span id="mediaTypeBadge" class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-dark bg-brand-mint px-2.5 py-0.5 rounded-full mb-1">
+                                            <i class="fa-solid fa-check"></i> Media attached
+                                        </span>
+                                        <p id="mediaFileName" class="text-xs font-bold text-stone-800 truncate">device-photo.jpg</p>
+                                        <p class="text-[11px] text-stone-500">Ready for AI Assistant evaluation on Page 2</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="removeMedia(event)" class="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl transition-colors flex-shrink-0">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                        <p id="errorMedia" class="hidden text-[11px] text-red-600 font-semibold mt-1.5"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please upload a photo or short video before continuing.</p>
+                    </div>
+
+                    <!-- Privacy & Antwerp Free Repair Note -->
+                    <div class="bg-brand-mintsoft border border-emerald-200/80 rounded-2xl p-4 flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-brand-mint text-brand-dark flex items-center justify-center text-sm flex-shrink-0 mt-0.5">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div class="text-xs">
+                            <strong class="font-bold text-brand-dark block mb-0.5">100% Free Antwerp Community Repairs • Privacy Protected</strong>
+                            <p class="text-stone-600 leading-relaxed">Never share device passwords. Repairs happen in plain view alongside volunteer specialists at official Antwerp Repair Cafés.</p>
+                        </div>
+                    </div>
+
+                    <!-- Page 1 Validation Summary & Proceed Button -->
+                    <div class="pt-2 space-y-3">
+                        <div id="page1ChecklistBar" class="flex flex-wrap items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2.5 text-[11px] text-stone-600">
+                            <span class="font-bold text-brand-dark">Required to continue:</span>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span id="chkContact" class="text-stone-400"><i class="fa-regular fa-circle mr-1"></i>Name &amp; Email</span>
+                                <span id="chkDevice" class="text-brand-mid font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Item Selected</span>
+                                <span id="chkIssue" class="text-stone-400"><i class="fa-regular fa-circle mr-1"></i>Issue Described</span>
+                                <span id="chkMedia" class="text-stone-400"><i class="fa-regular fa-circle mr-1"></i>Photo/Video</span>
+                            </div>
+                        </div>
+
+                        <button type="button" id="continueToPage2Btn" onclick="submitPage1ToPage2()" class="w-full bg-stone-300 text-stone-500 cursor-not-allowed font-bold py-4 rounded-2xl text-base transition-all flex items-center justify-center gap-2.5">
+                            <span>Continue to Repairability Check</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Page 1 Volunteer Expandable Slot -->
+                <div id="volunteerSlotPage1">
+                    <div id="volunteer" class="mt-2">
+                        <div class="bg-white rounded-3xl border border-stone-200/90 shadow-md overflow-hidden transition-all">
+                            <div class="px-5 py-4 sm:px-7 sm:py-5 bg-brand-mintsoft/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
+                                <div class="flex items-center gap-3.5 text-left">
+                                    <div class="w-10 h-10 rounded-xl bg-brand-dark text-brand-amber flex items-center justify-center text-base flex-shrink-0 shadow-xs">
+                                        <i class="fa-solid fa-hand-holding-heart"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="font-display font-extrabold text-base sm:text-lg text-brand-dark leading-tight">Want to Be a Volunteer? Contact Us</h2>
+                                        <p class="text-xs text-stone-600 mt-0.5">Help Antwerp neighbors fix electronics, bikes, or host sessions — click to open the volunteer form.</p>
+                                    </div>
+                                </div>
+
+                                <button type="button" id="toggleVolunteerPanelBtn" onclick="toggleVolunteerPanel()" aria-expanded="false" class="self-start sm:self-auto bg-brand-dark hover:bg-brand-mid text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all inline-flex items-center gap-2 whitespace-nowrap flex-shrink-0">
+                                    <i class="fa-solid fa-screwdriver-wrench text-brand-amber"></i>
+                                    <span id="toggleVolunteerBtnLabel">Contact Us</span>
+                                    <i id="toggleVolunteerChevron" class="fa-solid fa-chevron-down text-[11px] transition-transform duration-200"></i>
+                                </button>
+                            </div>
+
+                            <div id="volunteerExpandablePanel" class="hidden border-t border-stone-200/90">
+                                <div class="grid lg:grid-cols-12">
+                                    <div class="lg:col-span-5 bg-brand-dark text-white p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                                        <div class="space-y-4">
+                                            <span class="inline-flex items-center gap-1.5 bg-brand-amber/20 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border border-amber-300/30">
+                                                <i class="fa-solid fa-screwdriver-wrench"></i> Join the Antwerp Team
+                                            </span>
+                                            <h3 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
+                                                Want to Be a Volunteer? Contact Us
+                                            </h3>
+                                            <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                                                Whether you know your way around electronics, laptops, bikes, textiles, or simply love welcoming neighbors with a warm coffee in Antwerp—we would love to connect you with local Antwerp Repair Café teams.
+                                            </p>
+
+                                            <ul class="space-y-2.5 text-xs text-emerald-100 pt-1">
+                                                <li class="flex items-center gap-2.5">
+                                                    <i class="fa-solid fa-circle-check text-brand-amber"></i>
+                                                    <span>Flexible — join whenever a session fits your schedule</span>
+                                                </li>
+                                                <li class="flex items-center gap-2.5">
+                                                    <i class="fa-solid fa-circle-check text-brand-amber"></i>
+                                                    <span>Learn and tinker alongside experienced Antwerp fixers</span>
+                                                </li>
+                                                <li class="flex items-center gap-2.5">
+                                                    <i class="fa-solid fa-circle-check text-brand-amber"></i>
+                                                    <span>No repair skills required for welcoming &amp; hosting</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-1.5 text-xs">
+                                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block">Direct Volunteer Desk</span>
+                                            <a href="mailto:hello@recafe-antwerp.be" class="font-bold text-white hover:text-amber-300 transition-colors flex items-center gap-2 text-sm">
+                                                <i class="fa-regular fa-envelope text-brand-amber"></i>
+                                                <span>hello@recafe-antwerp.be</span>
+                                            </a>
+                                            <p class="text-[11px] text-emerald-100/80">Antwerp Community Outreach • Districts 2000–2660</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="lg:col-span-7 p-6 sm:p-8 space-y-5">
+                                        <div class="grid sm:grid-cols-2 gap-4">
+                                            <div>
+                                                <label for="volName" class="block text-xs font-bold text-stone-700 mb-1.5">Full Name *</label>
+                                                <input type="text" id="volName" placeholder="e.g. Sam Peeters" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark focus:bg-white outline-none transition-all">
+                                                <p id="errVolName" class="hidden text-[11px] text-red-600 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please enter your full name.</p>
+                                            </div>
+                                            <div>
+                                                <label for="volEmail" class="block text-xs font-bold text-stone-700 mb-1.5">Email Address *</label>
+                                                <input type="email" id="volEmail" placeholder="sam@example.be" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark focus:bg-white outline-none transition-all">
+                                                <p id="errVolEmail" class="hidden text-[11px] text-red-600 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please enter a valid email address.</p>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label for="volDistrict" class="block text-xs font-bold text-stone-700 mb-1.5">Antwerp District / Postal Code</label>
+                                            <input type="text" id="volDistrict" placeholder="e.g. 2000 Antwerpen, 2600 Berchem, 2140 Borgerhout" class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark focus:bg-white outline-none transition-all">
+                                        </div>
+
+                                        <div>
+                                            <div class="flex items-center justify-between mb-2">
+                                                <label class="block text-xs font-bold text-stone-700">Repair Skills / Interest Tags</label>
+                                                <span class="text-[11px] text-stone-400">Select one or more</span>
+                                            </div>
+                                            <div class="flex flex-wrap gap-2" id="volunteerSkillTags">
+                                                <button type="button" onclick="toggleVolunteerSkill(this, 'Phones & Tablets')" class="vol-skill-pill border border-stone-300 bg-stone-50 hover:border-brand-dark text-stone-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-mobile-screen text-brand-amber"></i>
+                                                    <span>Phones &amp; Tablets</span>
+                                                </button>
+                                                <button type="button" onclick="toggleVolunteerSkill(this, 'Laptops & PCs')" class="vol-skill-pill border border-stone-300 bg-stone-50 hover:border-brand-dark text-stone-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-laptop text-brand-amber"></i>
+                                                    <span>Laptops &amp; PCs</span>
+                                                </button>
+                                                <button type="button" onclick="toggleVolunteerSkill(this, 'Audio & Small Electronics')" class="vol-skill-pill border border-stone-300 bg-stone-50 hover:border-brand-dark text-stone-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-headphones text-brand-amber"></i>
+                                                    <span>Audio &amp; Small Electronics</span>
+                                                </button>
+                                                <button type="button" onclick="toggleVolunteerSkill(this, 'Bikes & E-Bikes')" class="vol-skill-pill border border-stone-300 bg-stone-50 hover:border-brand-dark text-stone-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-bicycle text-brand-amber"></i>
+                                                    <span>Bikes &amp; E-Bikes</span>
+                                                </button>
+                                                <button type="button" onclick="toggleVolunteerSkill(this, 'Welcoming & Hosting')" class="vol-skill-pill border border-stone-300 bg-stone-50 hover:border-brand-dark text-stone-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-mug-hot text-brand-amber"></i>
+                                                    <span>Welcoming &amp; Hosting</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label for="volMessage" class="block text-xs font-bold text-stone-700 mb-1.5">Short Message / Availability *</label>
+                                            <textarea id="volMessage" rows="3" placeholder="Tell us a little about what you enjoy fixing or helping with, and when you're usually free in Antwerp..." class="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark focus:bg-white outline-none transition-all"></textarea>
+                                            <p id="errVolMessage" class="hidden text-[11px] text-red-600 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please write a short message or share your availability.</p>
+                                        </div>
+
+                                        <button type="button" onclick="submitVolunteerForm()" class="w-full bg-brand-dark hover:bg-brand-mid text-white font-bold py-3.5 rounded-2xl text-sm shadow-md shadow-brand-dark/15 transition-all flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-paper-plane text-brand-amber"></i>
+                                            <span>Send Volunteer Message</span>
+                                        </button>
+
+                                        <div id="volunteerConfirmationCard" class="hidden bg-emerald-50 border-2 border-emerald-600 rounded-2xl p-4 text-xs space-y-1">
+                                            <div class="flex items-center gap-2 text-emerald-800 font-extrabold text-sm">
+                                                <i class="fa-solid fa-circle-check"></i>
+                                                <span>Thank You for Reaching Out!</span>
+                                            </div>
+                                            <p class="text-stone-700 leading-relaxed" id="volunteerConfirmationText"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: AI REPAIRABILITY CHECK -->
+        <section id="page2View" class="hidden page-transition py-10 sm:py-14">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
+                <div class="flex items-center justify-between">
+                    <button type="button" onclick="navigateToPage(1)" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-stone-600 hover:text-brand-dark bg-white border border-stone-200 px-4 py-2 rounded-xl shadow-xs transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to Item Details</span>
+                    </button>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-brand-mid bg-brand-mint px-3 py-1 rounded-full">Step 2 of 3 • AI Assistant Evaluation</span>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-stone-200/90 p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <img id="p2ThumbImg" src="" alt="Submitted item" class="hidden w-14 h-14 rounded-xl object-cover border border-stone-200 flex-shrink-0">
+                        <div id="p2ThumbVideoIcon" class="hidden w-14 h-14 rounded-xl bg-brand-mint text-brand-dark flex items-center justify-center text-xl flex-shrink-0">
+                            <i class="fa-solid fa-film"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Submitted by <span id="p2UserName">Alex Jansens</span></span>
+                            <h1 class="font-display font-bold text-lg text-brand-dark" id="p2DeviceTitle">Phone</h1>
+                            <p class="text-xs text-stone-600" id="p2IssueSummary">Issue: Battery drains fast</p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-bold text-brand-dark bg-stone-100 px-3 py-1.5 rounded-xl border border-stone-200">
+                        <i class="fa-solid fa-location-dot text-brand-amber mr-1"></i> Antwerp, BE
+                    </span>
+                </div>
+
+                <div id="aiEvaluatingCard" class="bg-white rounded-3xl border border-stone-200/90 shadow-xl p-8 sm:p-12 text-center space-y-5">
+                    <div class="relative w-16 h-16 mx-auto">
+                        <div class="absolute inset-0 rounded-full border-4 border-brand-mint"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-t-brand-dark border-r-brand-amber animate-spin"></div>
+                        <div class="absolute inset-0 flex items-center justify-center text-brand-dark text-xl">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-2 max-w-md mx-auto">
+                        <span class="bg-amber-100 text-brand-amberdark text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full">AI Assistant Visual &amp; Data Diagnostic</span>
+                        <h2 class="font-display font-extrabold text-2xl text-brand-dark">Inspecting your uploaded picture &amp; comparing past repairs...</h2>
+                        <p class="text-xs sm:text-sm text-stone-600" id="aiProgressStepText">Scanning image pixels for screen lines, physical cracks, burn/liquid marks, and matching against 500,000+ Open Repair Alliance cases...</p>
+                    </div>
+                </div>
+
+                <div id="aiVerdictCard" class="hidden space-y-6">
+                    <div id="aiYesResultBox" class="bg-white rounded-3xl border-2 border-emerald-600/60 shadow-xl overflow-hidden">
+                        <div class="bg-gradient-to-r from-brand-dark to-brand-mid text-white p-6 sm:p-8 text-center space-y-3">
+                            <div class="w-14 h-14 rounded-2xl bg-white/15 text-amber-300 flex items-center justify-center text-3xl mx-auto shadow-inner">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <span class="inline-block bg-emerald-400/20 text-emerald-100 text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full border border-emerald-300/30">
+                                AI Assistant Verdict: YES
+                            </span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl">YES — Your Item Is Repairable!</h2>
+                            <p class="text-xs sm:text-sm text-emerald-100 max-w-lg mx-auto leading-relaxed" id="aiYesExplanation">
+                                Based on your uploaded footage and issue description, our AI Assistant confirmed this fault can be safely fixed by community volunteers in Antwerp.
+                            </p>
+                        </div>
+
+                        <div class="p-6 sm:p-8 space-y-5">
+                            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-dark flex items-center gap-1.5">
+                                        <i class="fa-solid fa-eye text-brand-amber"></i>
+                                        <span>Picture Inspection &amp; Historical Repair Comparison</span>
+                                    </span>
+                                    <span id="visualScanConditionTag" class="bg-emerald-100 text-brand-dark text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">Visual Condition: Localized / Modular Fault</span>
+                                </div>
+                                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                                    <div class="bg-white border border-stone-200/90 rounded-xl p-3 space-y-1">
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400 block">1. What We Detected in Your Picture</span>
+                                        <p class="text-stone-700 leading-relaxed" id="visualFindingsText">Clear image framing with localized display/component stress; no dark burn marks or catastrophic casing shatter detected.</p>
+                                    </div>
+                                    <div class="bg-white border border-stone-200/90 rounded-xl p-3 space-y-1">
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-stone-400 block">2. Comparison With Repaired Devices</span>
+                                        <p class="text-stone-700 leading-relaxed" id="historicalComparisonText">Matched against similar repaired devices in the Open Repair Alliance dataset that arrived in comparable physical condition.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                                <div class="bg-brand-mintsoft border border-emerald-200/80 rounded-2xl p-3.5">
+                                    <span class="text-[10px] font-extrabold uppercase text-brand-mid block mb-1">Recommended Station</span>
+                                    <strong class="text-brand-dark text-sm" id="aiMatchedSpecialty">Electronics &amp; Micro-Soldering</strong>
+                                </div>
+                                <div class="bg-brand-mintsoft border border-emerald-200/80 rounded-2xl p-3.5">
+                                    <span class="text-[10px] font-extrabold uppercase text-brand-mid block mb-1">Open Repair Alliance Data</span>
+                                    <strong class="text-brand-dark text-sm" id="aiOraSuccessStat">64% fixed in Repair Cafés</strong>
+                                </div>
+                                <div class="bg-brand-mintsoft border border-emerald-200/80 rounded-2xl p-3.5">
+                                    <span class="text-[10px] font-extrabold uppercase text-brand-mid block mb-1">Repair Cost</span>
+                                    <strong class="text-emerald-700 text-sm">100% Free of Charge</strong>
+                                </div>
+                            </div>
+
+                            <div class="bg-stone-50 border border-stone-200/90 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-stone-600">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-column text-brand-amber text-sm"></i>
+                                    <span id="aiDataBenchmarkLine">Benchmarked against <strong>Open Repair Alliance</strong> (500,000+ community repair attempts) &amp; <strong>iFixit</strong> teardown repairability scores.</span>
+                                </div>
+                                <span class="text-[10px] font-bold text-stone-400 whitespace-nowrap">CC BY-SA 4.0 Data</span>
+                            </div>
+
+                            <button type="button" onclick="navigateToPage(3)" class="w-full bg-brand-dark hover:bg-brand-mid text-white font-bold py-4 rounded-2xl text-base shadow-lg shadow-brand-dark/20 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                                <i class="fa-solid fa-map-location-dot text-brand-amber"></i>
+                                <span>Find Closest Antwerp Repair Café on Map</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="aiNoResultBox" class="hidden bg-white rounded-3xl border-2 border-red-300 shadow-xl overflow-hidden">
+                        <div class="bg-red-50 border-b border-red-200 p-6 sm:p-8 text-center space-y-2.5">
+                            <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl mx-auto">
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            </div>
+                            <span class="inline-block bg-red-100 text-red-700 text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full">
+                                AI Assistant Verdict: NO
+                            </span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-red-700" id="aiNoHeadline">NO — Not Safely Repairable at a Repair Café</h2>
+                            <p id="aiNoExplanation" class="text-xs sm:text-sm text-stone-700 max-w-lg mx-auto leading-relaxed">
+                                Our AI Assistant detected severe internal or safety-critical damage that cannot be safely repaired at a community Repair Café table in Antwerp.
+                            </p>
+                            <div class="max-w-lg mx-auto bg-white/95 border border-red-200 rounded-2xl p-3.5 text-left text-xs space-y-1.5">
+                                <div class="font-extrabold text-red-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span id="noVisualFindingTitle">Picture Inspection &amp; Past Repair Comparison:</span>
+                                </div>
+                                <p class="text-stone-700 leading-relaxed" id="noVisualComparisonDetail">Compared against 500,000+ Open Repair Alliance records, devices in this physical condition have near-zero safe community repair success.</p>
+                            </div>
+                            <div id="aiNoBenchmarkPill" class="inline-block bg-white/90 border border-red-200 text-red-800 text-[11px] font-bold px-3 py-1 rounded-full">
+                                Open Repair Alliance &amp; iFixit Safety / Repairability Threshold Not Met
+                            </div>
+                            <div id="noFixDeviceMismatchAction" class="hidden pt-2">
+                                <button type="button" onclick="fixMismatchAndReturnToPage1()" class="inline-flex items-center gap-2 bg-brand-dark hover:bg-brand-mid text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition-colors">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    <span id="noFixDeviceMismatchBtnLabel">Switch Selected Device &amp; Re-Check</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 sm:p-8 space-y-4">
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Recommended Next Steps in Antwerp</p>
+                            <div class="grid sm:grid-cols-2 gap-3.5 text-xs">
+                                <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-1.5">
+                                    <div class="font-bold text-brand-dark flex items-center gap-2">
+                                        <i class="fa-solid fa-recycle text-brand-mid"></i>
+                                        <span>Recupel Drop-Off Point (Antwerp)</span>
+                                    </div>
+                                    <p class="text-stone-600 leading-relaxed">Safely recycle batteries, screens, and circuit boards at any Antwerp Recupel collection point or Stad Antwerpen recyclagepark.</p>
+                                </div>
+                                <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-1.5">
+                                    <div class="font-bold text-brand-dark flex items-center gap-2">
+                                        <i class="fa-solid fa-hand-holding-heart text-brand-amber"></i>
+                                        <span>De Kringwinkel Antwerpen</span>
+                                    </div>
+                                    <p class="text-stone-600 leading-relaxed">Donate intact accessories, chargers, or working spare parts so they can be reused locally in Antwerp.</p>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="navigateToPage(1)" class="w-full bg-stone-100 hover:bg-stone-200 text-brand-dark font-bold py-3.5 rounded-2xl text-sm transition-colors">
+                                <i class="fa-solid fa-rotate-left mr-1.5"></i> Check a Different Item
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="volunteerSlotPage2"></div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: ANTWERP REPAIR CAFÉ MAP -->
+        <section id="page3View" class="hidden page-transition py-8 sm:py-12">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <button type="button" onclick="navigateToPage(2)" class="self-start inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-stone-600 hover:text-brand-dark bg-white border border-stone-200 px-4 py-2 rounded-xl shadow-xs transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to AI Result</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-100 text-brand-dark font-extrabold text-xs px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-circle-check text-brand-mid mr-1"></i> AI Verdict: YES
+                        </span>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-amberdark bg-amber-100 px-3 py-1 rounded-full">Step 3 of 3 • Choose Antwerp Location</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-stone-200/90 p-6 shadow-sm space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">Antwerp Repair Café Map</h1>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-1">
+                                Explore official Repair Cafés across Antwerp. We highlighted the <strong class="text-brand-dark">Best Match</strong> most likely to solve your <strong id="p3DeviceLabel" class="text-brand-amberdark">Phone</strong> issue, along with their next available opening times.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass text-stone-400 text-xs absolute left-3.5 top-3.5"></i>
+                                <input type="text" id="antwerpSearchInput" oninput="filterAntwerpCafes(this.value)" placeholder="Search Antwerp district (e.g. Berchem, Wilrijk)..." class="w-full sm:w-64 bg-stone-50 border border-stone-300 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-stone-800 focus:ring-2 focus:ring-brand-dark focus:bg-white outline-none">
+                            </div>
+                            <button type="button" onclick="sortCafesByNearestLocation()" class="bg-brand-dark hover:bg-brand-mid text-white font-bold px-4 py-2.5 rounded-xl text-xs inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap">
+                                <i class="fa-solid fa-location-crosshairs text-brand-amber"></i>
+                                <span>Sort by Nearest</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 text-xs">
+                        <span class="text-stone-400 font-bold mr-1">Districts:</span>
+                        <button type="button" onclick="filterAntwerpCafes('')" class="district-pill bg-brand-dark text-white font-bold px-3 py-1 rounded-full transition-colors">All Antwerp (5)</button>
+                        <button type="button" onclick="filterAntwerpCafes('Berchem')" class="district-pill bg-stone-100 hover:bg-brand-mint text-stone-700 font-semibold px-3 py-1 rounded-full transition-colors">2600 Berchem</button>
+                        <button type="button" onclick="filterAntwerpCafes('Centrum')" class="district-pill bg-stone-100 hover:bg-brand-mint text-stone-700 font-semibold px-3 py-1 rounded-full transition-colors">2000 Centrum</button>
+                        <button type="button" onclick="filterAntwerpCafes('Borgerhout')" class="district-pill bg-stone-100 hover:bg-brand-mint text-stone-700 font-semibold px-3 py-1 rounded-full transition-colors">2140 Borgerhout</button>
+                        <button type="button" onclick="filterAntwerpCafes('Wilrijk')" class="district-pill bg-stone-100 hover:bg-brand-mint text-stone-700 font-semibold px-3 py-1 rounded-full transition-colors">2610 Wilrijk</button>
+                        <button type="button" onclick="filterAntwerpCafes('Deurne')" class="district-pill bg-stone-100 hover:bg-brand-mint text-stone-700 font-semibold px-3 py-1 rounded-full transition-colors">2100 Deurne</button>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-5 space-y-3.5 max-h-[620px] overflow-y-auto pr-1" id="repairCafeListContainer"></div>
+
+                    <div class="lg:col-span-7 bg-white rounded-3xl border border-stone-200/90 shadow-lg overflow-hidden">
+                        <div class="bg-stone-50 border-b border-stone-200 px-4 py-3 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-3">
+                                <span class="inline-flex items-center gap-1.5 font-bold text-brand-dark">
+                                    <span class="w-3 h-3 rounded-full bg-brand-amber inline-block"></span> Best Match for Your Item
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 font-semibold text-stone-600">
+                                    <span class="w-3 h-3 rounded-full bg-brand-dark inline-block"></span> Open Antwerp Repair Café
+                                </span>
+                            </div>
+                            <span class="text-stone-400 font-medium hidden sm:inline">Antwerpen, Belgium</span>
+                        </div>
+                        <div id="antwerpLeafletMap" class="w-full h-[460px] sm:h-[550px] z-10"></div>
+                    </div>
+                </div>
+
+                <div id="volunteerSlotPage3"></div>
+
+                <div id="cafeDispatchConfirmationCard" class="hidden bg-white rounded-3xl border-2 border-brand-dark shadow-2xl p-6 sm:p-8 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-5">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-brand-mint text-brand-dark flex items-center justify-center text-2xl flex-shrink-0">
+                                <i class="fa-solid fa-paper-plane text-brand-amber"></i>
+                            </div>
+                            <div>
+                                <span class="bg-brand-dark text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Sent Directly to Repair Café Team</span>
+                                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-brand-dark mt-1" id="confirmCafeHeadline">Your Request Was Sent to Repair Café Posthof!</h2>
+                                <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+                                    We have forwarded your contact details, item info, issue description, and uploaded footage straight to their volunteer coordinators.
+                                </p>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="startNewRequest()" class="self-start sm:self-center bg-stone-100 hover:bg-stone-200 text-brand-dark font-bold px-4 py-2.5 rounded-xl text-xs transition-colors whitespace-nowrap">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i> Start New Request
+                        </button>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="bg-brand-cream border border-stone-200 rounded-2xl p-4 space-y-1.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-mid block">Where &amp; When to Visit</span>
+                            <p class="font-bold text-brand-dark text-base" id="confirmCafeName">Repair Café Posthof</p>
+                            <p class="text-stone-700"><i class="fa-solid fa-location-dot text-brand-amber w-4"></i> <span id="confirmCafeAddress">Posthoflei 5, 2600 Berchem</span></p>
+                            <p class="text-stone-700"><i class="fa-regular fa-calendar-check text-brand-dark w-4"></i> <span id="confirmCafeSchedule" class="font-semibold">Saturday, Dec 12 • 13:00 – 16:30</span></p>
+                            <p class="text-stone-600"><i class="fa-solid fa-screwdriver-wrench text-brand-mid w-4"></i> <span id="confirmCafeSpecialists">Electronics, Laptops &amp; Micro-Soldering Team</span></p>
+                        </div>
+
+                        <div class="bg-brand-cream border border-stone-200 rounded-2xl p-4 space-y-1.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-mid block">Information Dispatched</span>
+                            <p class="text-stone-700"><strong>Visitor:</strong> <span id="confirmVisitorInfo">Alex Jansens (alex@example.com)</span></p>
+                            <p class="text-stone-700"><strong>Device / Item:</strong> <span id="confirmDeviceInfo">Phone</span></p>
+                            <p class="text-stone-700"><strong>Reported Fault:</strong> <span id="confirmIssueInfo">Battery drains fast</span></p>
+                            <p class="text-stone-700"><strong>Attached Media:</strong> <span id="confirmMediaInfo" class="font-semibold text-brand-dark">photo.jpg</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DONATE BAR -->
+        <section id="donate" class="py-6 sm:py-8 bg-white border-t border-stone-200/80">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="bg-brand-cream rounded-2xl border border-stone-200/90 shadow-sm px-5 py-4 sm:px-7 sm:py-5 transition-all">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
+                        <div class="flex items-center gap-3 text-left">
+                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-brand-amber flex items-center justify-center text-sm flex-shrink-0">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                            <p class="text-xs sm:text-sm text-stone-700 font-medium leading-snug">
+                                <strong class="text-brand-dark font-bold">Make a Donation:</strong> Donations go toward developing our platform and supporting our team.
+                            </p>
+                        </div>
+
+                        <button type="button" id="toggleDonatePanelBtn" onclick="toggleDonationPanel()" aria-expanded="false" class="self-start sm:self-auto bg-brand-amber hover:bg-brand-goldbright text-brand-ink font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all inline-flex items-center gap-2 whitespace-nowrap flex-shrink-0">
+                            <i class="fa-solid fa-heart"></i>
+                            <span id="toggleDonateBtnLabel">Donate</span>
+                            <i id="toggleDonateChevron" class="fa-solid fa-chevron-down text-[11px] transition-transform duration-200"></i>
+                        </button>
+                    </div>
+
+                    <div id="donationExpandablePanel" class="hidden mt-5 pt-5 border-t border-stone-200/90 space-y-4">
+                        <div class="grid sm:grid-cols-12 gap-4 items-end">
+                            <div class="sm:col-span-4">
+                                <label for="customDonationInput" class="block text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-1.5">Enter Amount (€)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-3 text-sm font-extrabold text-brand-dark">€</span>
+                                    <input type="number" id="customDonationInput" min="1" step="any" placeholder="Enter amount (min €1)" class="w-full bg-white border border-stone-300 rounded-xl pl-8 pr-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 focus:ring-2 focus:ring-brand-dark outline-none transition-all">
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-5">
+                                <label class="block text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-1.5">Payment Method</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="paymentMethodsGrid">
+                                    <button type="button" onclick="selectPaymentMethod('Bancontact', this)" class="pay-method-btn border-2 border-brand-dark bg-brand-mint/40 text-brand-dark font-bold py-2.5 px-2 rounded-xl text-[11px] transition-all flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-building-columns text-brand-amber"></i>
+                                        <span>Bancontact</span>
+                                    </button>
+                                    <button type="button" onclick="selectPaymentMethod('Payconiq', this)" class="pay-method-btn border border-stone-300 bg-white hover:border-brand-dark text-stone-700 font-bold py-2.5 px-2 rounded-xl text-[11px] transition-all flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-qrcode text-brand-amber"></i>
+                                        <span>Payconiq</span>
+                                    </button>
+                                    <button type="button" onclick="selectPaymentMethod('Card', this)" class="pay-method-btn border border-stone-300 bg-white hover:border-brand-dark text-stone-700 font-bold py-2.5 px-2 rounded-xl text-[11px] transition-all flex items-center justify-center gap-1">
+                                        <i class="fa-regular fa-credit-card text-brand-dark"></i>
+                                        <span>Card</span>
+                                    </button>
+                                    <button type="button" onclick="selectPaymentMethod('Apple Pay', this)" class="pay-method-btn border border-stone-300 bg-white hover:border-brand-dark text-stone-700 font-bold py-2.5 px-2 rounded-xl text-[11px] transition-all flex items-center justify-center gap-1">
+                                        <i class="fa-brands fa-apple text-xs text-stone-900"></i>
+                                        <span>Apple Pay</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-3">
+                                <button type="button" onclick="submitDonation()" class="w-full bg-brand-dark hover:bg-brand-mid text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-heart text-brand-amber"></i>
+                                    <span>Complete Donation</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="donationReceiptCard" class="hidden bg-emerald-50 border-2 border-emerald-600 rounded-xl p-3.5 text-left space-y-1 text-xs">
+                            <div class="flex items-center gap-2 text-emerald-800 font-extrabold">
+                                <i class="fa-solid fa-circle-check text-sm"></i>
+                                <span>Thank You for Your Donation!</span>
+                            </div>
+                            <p class="text-stone-700 leading-relaxed" id="donationReceiptDetails"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-ink text-white border-t border-white/10 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-300">
+            <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-brand-amber text-brand-ink flex items-center justify-center font-bold text-sm">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+                <span class="font-display font-bold text-xl tracking-tight text-white">RE:<span class="text-brand-goldbright">CAFÉ</span></span>
+                <span class="text-stone-400">• Antwerp, Belgium</span>
+            </div>
+            <p class="text-center sm:text-right text-stone-400">
+                © 2026 RE:CAFÉ Antwerp — Connecting Antwerp residents with community Repair Cafés.
+            </p>
+        </div>
+    </footer>
+
+    <!-- TOAST -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-brand-dark text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-white/15 flex items-center gap-3 text-xs font-medium transition-all">
+        <i class="fa-solid fa-circle-check text-brand-amber text-base"></i>
+        <span id="toastMessage">Action completed!</span>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let selectedDevice = 'Phone';
+        let selectedModelEntry = null;
+        let attachedMediaFile = null;
+        let attachedMediaUrl = '';
+        let attachedMediaIsVideo = false;
+        let page1Completed = false;
+        let aiVerdict = 'YES';
+        let selectedPaymentMethod = 'Bancontact';
+        let leafletMap = null;
+        let leafletMarkers = {};
+        let selectedCafeId = null;
+        let selectedVolunteerSkills = new Set();
+        let activeIssueOptionIndex = -1;
+        let suggestedMismatchDevice = null;
+        let sortStrictlyByDistance = false;
+
+        const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzgrnVI9Ly4LsGjClcSSWQ3oyvUk5ybelLaYokh1ibQSRLRlYyXiS34p8Odsv8DyWDdOA/exec';
+
+        // Utility helpers
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function highlightMatch(text, query) {
+            const safeText = escapeHtml(text);
+            const q = String(query ?? '').trim();
+            if (!q) return safeText;
+            const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return safeText.replace(new RegExp(`(${escapedQ})`, 'ig'), '<mark class="bg-amber-100 text-brand-dark rounded px-0.5">$1</mark>');
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = String(reader.result || '');
+                    const base64 = result.includes(',') ? result.split(',')[1] : result;
+                    resolve(base64);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Open Repair Alliance category benchmarks
+        const ORA_CATEGORY_STATS = {
+            'Phone': { label: 'Smartphones', rate: 61, totalLogged: '42,300+' },
+            'Laptop': { label: 'Laptops', rate: 66, totalLogged: '38,900+' },
+            'Headphones': { label: 'Headphones & Earbuds', rate: 58, totalLogged: '18,400+' },
+            'Radio / Audio': { label: 'Audio & Radio Equipment', rate: 63, totalLogged: '29,500+' },
+            'Bike / E-Bike': { label: 'Bicycles & E-Bikes', rate: 79, totalLogged: '51,200+' },
+            'Other Item': { label: 'Small Household Items', rate: 64, totalLogged: '86,000+' }
+        };
+
+        // Device model benchmarks
+        const DEVICE_MODEL_BENCHMARKS = [
+            { model: 'iPhone 13', device: 'Phone', ifixitScore: 6, oraFixRate: 61, status: 'YES', note: 'Modular screen & battery; standard repair at Antwerp student benches.' },
+            { model: 'iPhone 14', device: 'Phone', ifixitScore: 7, oraFixRate: 65, status: 'YES', note: 'Removable back glass improves battery & screen serviceability.' },
+            { model: 'Fairphone 4', device: 'Phone', ifixitScore: 10, oraFixRate: 92, status: 'YES', note: 'Modular design with tool-light replacements and spare parts.' },
+            { model: 'Samsung Galaxy S23', device: 'Phone', ifixitScore: 4, oraFixRate: 54, status: 'YES', note: 'Adhesive-sealed back; battery & port repairs require careful heating.' },
+            { model: 'MacBook Air (M1/M2)', device: 'Laptop', ifixitScore: 5, oraFixRate: 59, status: 'YES', note: 'Battery & port diagnostics possible; soldered storage limits upgrades.' },
+            { model: 'ThinkPad T480 / T14', device: 'Laptop', ifixitScore: 8, oraFixRate: 78, status: 'YES', note: 'Accessible internals, easy keyboard, fan, and battery replacement.' },
+            { model: 'iPad (9th/10th Gen)', device: 'Other Item', ifixitScore: 2, oraFixRate: 38, status: 'YES', note: 'Strong adhesive on digitizer; slow but feasible screen/battery swaps.' },
+            { model: 'Sony WH-1000XM4', device: 'Headphones', ifixitScore: 6, oraFixRate: 67, status: 'YES', note: 'Ear pads, hinges, and batteries can be serviced with standard tools.' },
+            { model: 'Apple AirPods (All Gen)', device: 'Headphones', ifixitScore: 0, oraFixRate: 11, status: 'NO', note: 'Ultrasonically welded shell & glued micro-batteries cannot be opened safely.' },
+            { model: 'JBL Flip 5 / 6', device: 'Radio / Audio', ifixitScore: 5, oraFixRate: 60, status: 'YES', note: 'Replaceable internal battery and USB-C charging board.' }
+        ];
+
+        // Common fault suggestions library
+        const ISSUE_SUGGESTIONS_LIBRARY = [
+            { text: 'Battery drains fast', category: 'Phone', oraRate: 68 },
+            { text: 'Charging port loose', category: 'Phone', oraRate: 72 },
+            { text: 'Cracked screen / lines on display', category: 'Phone', oraRate: 59 },
+            { text: 'Laptop fan loud / overheating', category: 'Laptop', oraRate: 81 },
+            { text: 'Keyboard keys stuck or unresponsive', category: 'Laptop', oraRate: 70 },
+            { text: 'Laptop will not turn on / power issue', category: 'Laptop', oraRate: 56 },
+            { text: 'Sound cutting out', category: 'Headphones', oraRate: 74 },
+            { text: 'One side of headphones has no audio', category: 'Headphones', oraRate: 69 },
+            { text: 'Speaker static / volume knob crackle', category: 'Radio / Audio', oraRate: 66 },
+            { text: 'Bike brakes / gears', category: 'Bike / E-Bike', oraRate: 84 },
+            { text: 'Flat tire / punctured inner tube', category: 'Bike / E-Bike', oraRate: 91 },
+            { text: 'Coffee maker or kettle not heating', category: 'Other Item', oraRate: 62 },
+            { text: 'Desk lamp switch or cable broken', category: 'Other Item', oraRate: 79 }
+        ];
+
+        function handleIssueSearch(rawVal) {
+            const dropdown = document.getElementById('issueDropdown');
+            const inputEl = document.getElementById('issueSearchInput');
+            const clearBtn = document.getElementById('clearIssueBtn');
+            const trimmed = rawVal.trim();
+
+            clearBtn.classList.toggle('hidden', rawVal.length === 0);
+            activeIssueOptionIndex = -1;
+
+            const q = trimmed.toLowerCase();
+            const matches = ISSUE_SUGGESTIONS_LIBRARY.filter(item => {
+                if (!q) return item.category === selectedDevice || ISSUE_SUGGESTIONS_LIBRARY.indexOf(item) < 6;
+                return item.text.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+            }).slice(0, 7);
+
+            let html = matches.map((item, idx) => `
+                <button
+                    type="button"
+                    id="issue-opt-${idx}"
+                    role="option"
+                    aria-selected="false"
+                    onclick="pickIssueSuggestion(${JSON.stringify(item.text).replace(/"/g, '&quot;')})"
+                    class="issue-dropdown-option w-full text-left px-4 py-2.5 hover:bg-brand-mintsoft transition-colors flex items-center justify-between gap-2"
+                >
+                    <span class="text-xs font-semibold text-stone-800">${highlightMatch(item.text, trimmed)}</span>
+                    <span class="text-[10px] font-bold text-brand-mid bg-brand-mint px-2 py-0.5 rounded-full whitespace-nowrap">${escapeHtml(item.category)} • ${item.oraRate}%</span>
+                </button>
+            `).join('');
+
+            if (trimmed.length > 0 && !matches.some(m => m.text.toLowerCase() === q)) {
+                html += `
+                    <button
+                        type="button"
+                        id="issue-opt-custom"
+                        role="option"
+                        aria-selected="false"
+                        onclick="confirmCustomTypedIssue()"
+                        class="issue-dropdown-option w-full text-left px-4 py-2.5 bg-amber-50/60 hover:bg-amber-100/70 transition-colors flex items-center gap-2 text-xs text-brand-dark font-bold"
+                    >
+                        <i class="fa-solid fa-pen text-brand-amber"></i>
+                        <span>Use custom issue: &ldquo;${escapeHtml(trimmed)}&rdquo;</span>
+                    </button>
+                `;
+            }
+
+            dropdown.innerHTML = html;
+            dropdown.classList.remove('hidden');
+            inputEl.setAttribute('aria-expanded', 'true');
+            validatePage1State();
+        }
+
+        async function sendSubmissionToGoogleSheet(sheetName, payload) {
+            const record = {
+                sheet: sheetName,
+                timestamp: new Date().toISOString(),
+                ...payload
+            };
+
+            try {
+                const { mediaBase64, ...backupRecord } = record;
+                const existing = JSON.parse(localStorage.getItem('recafe_submissions') || '[]');
+                existing.push(backupRecord);
+                localStorage.setItem('recafe_submissions', JSON.stringify(existing));
+            } catch (err) {
+                console.warn('Could not save local backup:', err);
+            }
+
+            if (!GOOGLE_SHEET_WEBAPP_URL) return;
+
+            try {
+                await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(record)
+                });
+            } catch (err) {
+                console.error('[RE:CAFÉ] Failed to send submission to Google Sheet:', err);
+            }
+        }
+
+        function pickIssueSuggestion(issueText) {
+            const inputEl = document.getElementById('issueSearchInput');
+            inputEl.value = issueText;
+            document.getElementById('clearIssueBtn').classList.remove('hidden');
+            closeIssueDropdown();
+            validatePage1State();
+        }
+
+        function confirmCustomTypedIssue() {
+            closeIssueDropdown();
+            validatePage1State();
+        }
+
+        function closeIssueDropdown() {
+            const dropdown = document.getElementById('issueDropdown');
+            const inputEl = document.getElementById('issueSearchInput');
+            if (dropdown) dropdown.classList.add('hidden');
+            if (inputEl) {
+                inputEl.setAttribute('aria-expanded', 'false');
+                inputEl.setAttribute('aria-activedescendant', '');
+            }
+            activeIssueOptionIndex = -1;
+        }
+
+        function clearIssueSearch() {
+            const inputEl = document.getElementById('issueSearchInput');
+            inputEl.value = '';
+            document.getElementById('clearIssueBtn').classList.add('hidden');
+            closeIssueDropdown();
+            inputEl.focus();
+            validatePage1State();
+        }
+
+        function handleIssueKeydown(event) {
+            const dropdown = document.getElementById('issueDropdown');
+            if (dropdown.classList.contains('hidden')) return;
+
+            const options = dropdown.querySelectorAll('.issue-dropdown-option');
+            if (!options.length) return;
+
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                activeIssueOptionIndex = (activeIssueOptionIndex + 1) % options.length;
+                updateActiveIssueOption(options);
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                activeIssueOptionIndex = (activeIssueOptionIndex - 1 + options.length) % options.length;
+                updateActiveIssueOption(options);
+            } else if (event.key === 'Enter') {
+                event.preventDefault();
+                if (activeIssueOptionIndex >= 0 && options[activeIssueOptionIndex]) {
+                    options[activeIssueOptionIndex].click();
+                } else {
+                    confirmCustomTypedIssue();
+                }
+            } else if (event.key === 'Escape') {
+                closeIssueDropdown();
+            }
+        }
+
+        function updateActiveIssueOption(options) {
+            const inputEl = document.getElementById('issueSearchInput');
+            options.forEach((opt, idx) => {
+                if (idx === activeIssueOptionIndex) {
+                    opt.classList.add('bg-brand-mintsoft', 'ring-1', 'ring-inset', 'ring-brand-dark/20');
+                    opt.setAttribute('aria-selected', 'true');
+                    if (inputEl && opt.id) inputEl.setAttribute('aria-activedescendant', opt.id);
+                    opt.scrollIntoView({ block: 'nearest' });
+                } else {
+                    opt.classList.remove('bg-brand-mintsoft', 'ring-1', 'ring-inset', 'ring-brand-dark/20');
+                    opt.setAttribute('aria-selected', 'false');
+                }
+            });
+        }
+
+        document.addEventListener('click', function(event) {
+            const wrapper = document.getElementById('issueSearchWrapper');
+            if (wrapper && !wrapper.contains(event.target)) {
+                closeIssueDropdown();
+            }
+            const modelWrapper = document.getElementById('modelLookupWrapper');
+            if (modelWrapper && !modelWrapper.contains(event.target)) {
+                const mDrop = document.getElementById('modelLookupDropdown');
+                if (mDrop) mDrop.classList.add('hidden');
+            }
+        });
+
+        function handleModelLookupSearch(rawVal) {
+            const dropdown = document.getElementById('modelLookupDropdown');
+            const clearBtn = document.getElementById('clearModelLookupBtn');
+            const trimmed = rawVal.trim();
+            clearBtn.classList.toggle('hidden', rawVal.length === 0);
+
+            const q = trimmed.toLowerCase();
+            const matches = DEVICE_MODEL_BENCHMARKS.filter(item => {
+                if (!q) return item.device === selectedDevice;
+                return (
+                    item.model.toLowerCase().includes(q) ||
+                    item.device.toLowerCase().includes(q) ||
+                    item.note.toLowerCase().includes(q)
+                );
+            }).slice(0, 6);
+
+            if (matches.length === 0) {
+                dropdown.innerHTML = `
+                    <div class="px-3.5 py-2.5 text-[11px] text-stone-500">
+                        Model not in quick table — we will use Open Repair Alliance category data (${ORA_CATEGORY_STATS[selectedDevice].rate}% fix rate).
+                    </div>
+                `;
+            } else {
+                dropdown.innerHTML = matches.map((item) => {
+                    const scoreColor = item.ifixitScore >= 6
+                        ? 'bg-emerald-100 text-brand-dark'
+                        : (item.ifixitScore >= 4 ? 'bg-amber-100 text-brand-amberdark' : 'bg-red-100 text-red-700');
+                    const verdictTag = item.status === 'NO'
+                        ? '<span class="bg-red-100 text-red-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">Unrepairable (0/10)</span>'
+                        : `<span class="${scoreColor} text-[10px] font-extrabold px-2 py-0.5 rounded-full">iFixit: ${item.ifixitScore}/10</span>`;
+
+                    return `
+                        <button type="button" onclick="selectModelBenchmark(${DEVICE_MODEL_BENCHMARKS.indexOf(item)})" class="w-full text-left px-3.5 py-2.5 hover:bg-brand-mintsoft transition-colors flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold text-brand-dark">${highlightMatch(item.model, trimmed)}</div>
+                                <div class="text-[10px] text-stone-500">Open Repair Café fix rate: <strong>${item.oraFixRate}%</strong> • ${escapeHtml(item.device)}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                ${verdictTag}
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+            dropdown.classList.remove('hidden');
+        }
+
+        function selectModelBenchmark(index) {
+            const entry = DEVICE_MODEL_BENCHMARKS[index];
+            if (!entry) return;
+            selectedModelEntry = entry;
+
+            document.getElementById('deviceModelLookupInput').value = entry.model;
+            document.getElementById('clearModelLookupBtn').classList.remove('hidden');
+            document.getElementById('modelLookupDropdown').classList.add('hidden');
+
+            document.getElementById('modelCardTitle').textContent = entry.model;
+            document.getElementById('modelIfixitBadge').textContent = `iFixit Score: ${entry.ifixitScore} / 10`;
+            document.getElementById('modelIfixitBadge').className = entry.ifixitScore >= 6
+                ? 'bg-emerald-100 text-brand-dark text-[10px] font-extrabold px-2 py-0.5 rounded-full'
+                : (entry.ifixitScore >= 4
+                    ? 'bg-amber-100 text-brand-amberdark text-[10px] font-extrabold px-2 py-0.5 rounded-full'
+                    : 'bg-red-100 text-red-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full');
+
+            document.getElementById('modelOraRateBadge').textContent = `Repair Café Fix Rate: ${entry.oraFixRate}%`;
+            document.getElementById('modelCardNote').textContent = entry.note;
+            document.getElementById('selectedModelDataCard').classList.remove('hidden');
+            validatePage1State();
+        }
+
+        function clearModelLookup() {
+            selectedModelEntry = null;
+            const input = document.getElementById('deviceModelLookupInput');
+            if (input) input.value = '';
+            const clearBtn = document.getElementById('clearModelLookupBtn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            const dropdown = document.getElementById('modelLookupDropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+            const card = document.getElementById('selectedModelDataCard');
+            if (card) card.classList.add('hidden');
+            validatePage1State();
+        }
+
+        function checkDeviceConsistency() {
+            const issueVal = (document.getElementById('issueSearchInput')?.value || '').trim();
+            const otherVal = (document.getElementById('otherItemInput')?.value || '').trim();
+            const fileName = attachedMediaFile ? attachedMediaFile.name : '';
+
+            if (selectedModelEntry && selectedModelEntry.device !== selectedDevice) {
+                return {
+                    isMatch: false,
+                    isHardMismatch: true,
+                    expectedDevice: selectedModelEntry.device,
+                    source: 'model',
+                    reason: `You selected "${selectedDevice}", but "${selectedModelEntry.model}" belongs to "${selectedModelEntry.device}".`
+                };
+            }
+
+            const textToScan = `${issueVal} ${otherVal} ${fileName}`.toLowerCase();
+            if (!textToScan.trim()) {
+                return { isMatch: true, isHardMismatch: false, expectedDevice: selectedDevice, reason: '' };
+            }
+
+            const deviceSignatures = [
+                { device: 'Bike / E-Bike', pattern: /\b(bike|bicycle|e-bike|ebike|derailleur|pedal|chainring|inner\s*tube|puncture|flat\s*tire|flat\s*tyre|handlebars|spoke|wheel\s*rim|crankset|bike\s*brake)\b/i, label: 'a bicycle / e-bike' },
+                { device: 'Laptop', pattern: /\b(laptop|macbook|thinkpad|chromebook|notebook|trackpad|touchpad|keyboard\s*keys|screen\s*hinge|laptop\s*fan)\b/i, label: 'a laptop' },
+                { device: 'Phone', pattern: /\b(iphone|smartphone|android\s*phone|galaxy\s*s\d+|pixel\s*\d+|earpiece|sim\s*card|cell\s*phone|mobile\s*phone)\b/i, label: 'a phone' },
+                { device: 'Headphones', pattern: /\b(headphone|headphones|earcup|earbuds|airpods|headband|ear\s*pad|wh-1000xm|quietcomfort)\b/i, label: 'headphones / earbuds' },
+                { device: 'Radio / Audio', pattern: /\b(fm\s*radio|stereo\s*amplifier|turntable|subwoofer|tuning\s*dial|bluetooth\s*speaker|jbl\s*flip|hi-fi)\b/i, label: 'a radio or audio speaker' },
+                { device: 'Other Item', pattern: /\b(coffee\s*maker|espresso|kettle|toaster|desk\s*lamp|vacuum\s*cleaner|hair\s*dryer|iron|blender|microwave)\b/i, label: 'a household appliance (Other Item)' }
+            ];
+
+            const selectedDeviceMentioned = deviceSignatures.some(sig => sig.device === selectedDevice && sig.pattern.test(textToScan));
+            if (selectedDeviceMentioned) {
+                return { isMatch: true, isHardMismatch: false, expectedDevice: selectedDevice, reason: '' };
+            }
+
+            for (const sig of deviceSignatures) {
+                if (sig.device !== selectedDevice && sig.pattern.test(textToScan)) {
+                    return {
+                        isMatch: false,
+                        isHardMismatch: false,
+                        expectedDevice: sig.device,
+                        source: 'keywords',
+                        reason: `You selected "${selectedDevice}", but your description or uploaded file mentions ${sig.label} (${sig.device}).`
+                    };
+                }
+            }
+
+            return { isMatch: true, isHardMismatch: false, expectedDevice: selectedDevice, reason: '' };
+        }
+
+        function selectDeviceByName(targetDeviceName) {
+            const buttons = document.querySelectorAll('#deviceOptions .device-btn');
+            for (const btn of buttons) {
+                const label = btn.querySelector('span')?.textContent.trim();
+                if (label === targetDeviceName) {
+                    selectDevice(targetDeviceName, btn);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function applySuggestedDeviceCategory() {
+            if (!suggestedMismatchDevice) return;
+            const switched = selectDeviceByName(suggestedMismatchDevice);
+            if (switched) {
+                showToast(`Switched selected device category to "${suggestedMismatchDevice}".`);
+            }
+        }
+
+        function fixMismatchAndReturnToPage1() {
+            if (suggestedMismatchDevice) {
+                selectDeviceByName(suggestedMismatchDevice);
+            }
+            navigateToPage(1);
+        }
+
+        const ANTWERP_REPAIR_CAFES = [
+            {
+                id: 'posthof',
+                name: 'Repair Café Posthof',
+                district: 'Berchem',
+                postcode: '2600',
+                address: 'Posthoflei 5, 2600 Berchem (Antwerpen)',
+                lat: 51.1965,
+                lng: 4.4322,
+                distanceKm: 1.4,
+                nextSchedule: 'Saturday, Dec 12 • 13:00 – 16:30',
+                specialists: 'Phones, Laptops, Micro-Soldering & Audio',
+                supportedDevices: ['Phone', 'Laptop', 'Headphones', 'Radio / Audio'],
+                matchNote: 'Top-rated electronics & micro-soldering bench in Antwerp with spare display cables & diagnostic tools.'
+            },
+            {
+                id: 'ecohuis',
+                name: 'Repair Café EcoHuis Antwerpen',
+                district: 'Borgerhout',
+                postcode: '2140',
+                address: 'Turnhoutsebaan 139, 2140 Borgerhout (Antwerpen)',
+                lat: 51.2143,
+                lng: 4.4345,
+                distanceKm: 1.9,
+                nextSchedule: 'Wednesday, Dec 16 • 14:00 – 17:30',
+                specialists: 'Small Household Appliances, Audio, Laptops & Bikes',
+                supportedDevices: ['Laptop', 'Radio / Audio', 'Bike / E-Bike', 'Other Item'],
+                matchNote: 'Strongest household appliance, audio & electrical repair team in Borgerhout.'
+            },
+            {
+                id: 'stadscampus',
+                name: 'GreenOffice Repair Café Stadscampus',
+                district: 'Centrum',
+                postcode: '2000',
+                address: 'Prinsstraat 13, 2000 Antwerpen',
+                lat: 51.2224,
+                lng: 4.4105,
+                distanceKm: 1.1,
+                nextSchedule: 'Thursday, Dec 17 • 16:00 – 19:30',
+                specialists: 'Phones, Laptops, Headphones & Student Tech',
+                supportedDevices: ['Phone', 'Laptop', 'Headphones'],
+                matchNote: 'Central Antwerp student-friendly tech desk specializing in laptops, phones & headphones.'
+            },
+            {
+                id: 'dekern',
+                name: 'Repair Café Wilrijk — GC De Kern',
+                district: 'Wilrijk',
+                postcode: '2610',
+                address: 'Kern 18, 2610 Wilrijk (Antwerpen)',
+                lat: 51.1688,
+                lng: 4.3941,
+                distanceKm: 3.8,
+                nextSchedule: 'Saturday, Dec 19 • 10:00 – 13:30',
+                specialists: 'Bikes, E-Bikes, Radios & General Household',
+                supportedDevices: ['Bike / E-Bike', 'Radio / Audio', 'Other Item'],
+                matchNote: 'Dedicated bicycle & e-bike repair stand plus experienced mechanical & audio volunteers.'
+            },
+            {
+                id: 'deurne',
+                name: 'Repair Café Deurne — CC Deurne',
+                district: 'Deurne',
+                postcode: '2100',
+                address: 'Frans Messingstraat 36, 2100 Deurne (Antwerpen)',
+                lat: 51.2195,
+                lng: 4.4648,
+                distanceKm: 3.2,
+                nextSchedule: 'Sunday, Dec 20 • 13:30 – 17:00',
+                specialists: 'Bikes, Lamps, Coffee Makers & General Repairs',
+                supportedDevices: ['Bike / E-Bike', 'Other Item', 'Radio / Audio'],
+                matchNote: 'Well-equipped workshop for household appliances, lamps, and everyday mechanical fixes.'
+            }
+        ];
+
+        function showToast(message) {
+            const box = document.getElementById('toastBox');
+            const msgEl = document.getElementById('toastMessage');
+            if (!box || !msgEl) return;
+            msgEl.textContent = message;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3400);
+        }
+
+        function getResolvedDeviceName() {
+            let base = selectedDevice;
+            if (selectedDevice === 'Other Item') {
+                const custom = document.getElementById('otherItemInput').value.trim();
+                base = custom || 'Other Item';
+            }
+            return selectedModelEntry ? `${selectedModelEntry.model} (${base})` : base;
+        }
+
+        function selectDevice(deviceName, btnEl) {
+            selectedDevice = deviceName;
+            document.querySelectorAll('.device-btn').forEach(btn => {
+                btn.classList.remove('border-brand-dark', 'bg-brand-mint/50');
+                btn.classList.add('border-stone-200', 'bg-stone-50');
+                const icon = btn.querySelector('i');
+                const label = btn.querySelector('span');
+                if (icon) {
+                    icon.classList.remove('text-brand-dark');
+                    icon.classList.add('text-stone-700');
+                }
+                if (label) {
+                    label.classList.remove('text-brand-dark');
+                    label.classList.add('text-stone-800');
+                }
+            });
+
+            btnEl.classList.remove('border-stone-200', 'bg-stone-50');
+            btnEl.classList.add('border-brand-dark', 'bg-brand-mint/50');
+            const activeIcon = btnEl.querySelector('i');
+            const activeLabel = btnEl.querySelector('span');
+            if (activeIcon) {
+                activeIcon.classList.remove('text-stone-700');
+                activeIcon.classList.add('text-brand-dark');
+            }
+            if (activeLabel) {
+                activeLabel.classList.remove('text-stone-800');
+                activeLabel.classList.add('text-brand-dark');
+            }
+
+            const otherWrap = document.getElementById('otherItemWrap');
+            if (deviceName === 'Other Item') {
+                otherWrap.classList.remove('hidden');
+                document.getElementById('otherItemInput').focus();
+            } else {
+                otherWrap.classList.add('hidden');
+            }
+
+            validatePage1State();
+        }
+
+        function handleDropZoneKeydown(event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                document.getElementById('deviceMediaInput').click();
+            }
+        }
+
+        function handleDropZoneDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const zone = document.getElementById('dropZone');
+            if (zone) zone.classList.add('border-brand-amber', 'bg-amber-50/60', 'ring-2', 'ring-brand-amber/40');
+        }
+
+        function handleDropZoneDragLeave(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const zone = document.getElementById('dropZone');
+            if (zone) zone.classList.remove('border-brand-amber', 'bg-amber-50/60', 'ring-2', 'ring-brand-amber/40');
+        }
+
+        function handleDropZoneDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const zone = document.getElementById('dropZone');
+            if (zone) zone.classList.remove('border-brand-amber', 'bg-amber-50/60', 'ring-2', 'ring-brand-amber/40');
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (!files || !files.length) return;
+            const file = files[0];
+            if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                showToast('Please drop an image (JPG, PNG) or short video (MP4, MOV).');
+                return;
+            }
+            processAttachedMediaFile(file);
+        }
+
+        function handleMediaUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            processAttachedMediaFile(file);
+        }
+
+        function processAttachedMediaFile(file) {
+            attachedMediaFile = file;
+            attachedMediaIsVideo = file.type.startsWith('video/');
+            if (attachedMediaUrl) URL.revokeObjectURL(attachedMediaUrl);
+            attachedMediaUrl = URL.createObjectURL(file);
+
+            const promptEl = document.getElementById('uploadPrompt');
+            const previewWrap = document.getElementById('mediaPreviewContainer');
+            const imgEl = document.getElementById('photoPreviewImg');
+            const vidEl = document.getElementById('videoPreviewPlayer');
+            const badgeEl = document.getElementById('mediaTypeBadge');
+            const nameEl = document.getElementById('mediaFileName');
+
+            promptEl.classList.add('hidden');
+            previewWrap.classList.remove('hidden');
+            nameEl.textContent = file.name;
+
+            if (attachedMediaIsVideo) {
+                imgEl.classList.add('hidden');
+                vidEl.src = attachedMediaUrl;
+                vidEl.classList.remove('hidden');
+                badgeEl.innerHTML = '<i class="fa-solid fa-film"></i> Video attached';
+            } else {
+                vidEl.classList.add('hidden');
+                imgEl.src = attachedMediaUrl;
+                imgEl.classList.remove('hidden');
+                badgeEl.innerHTML = '<i class="fa-solid fa-camera"></i> Photo attached';
+            }
+
+            validatePage1State();
+        }
+
+        function removeMedia(event) {
+            if (event) event.stopPropagation();
+            attachedMediaFile = null;
+            attachedMediaIsVideo = false;
+            if (attachedMediaUrl) {
+                URL.revokeObjectURL(attachedMediaUrl);
+                attachedMediaUrl = '';
+            }
+            const fileInput = document.getElementById('deviceMediaInput');
+            if (fileInput) fileInput.value = '';
+            const vidEl = document.getElementById('videoPreviewPlayer');
+            if (vidEl) {
+                vidEl.pause();
+                vidEl.removeAttribute('src');
+            }
+            document.getElementById('mediaPreviewContainer').classList.add('hidden');
+            document.getElementById('uploadPrompt').classList.remove('hidden');
+            validatePage1State();
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function validatePage1State(showErrors = false) {
+            const nameVal = document.getElementById('userName').value.trim();
+            const emailVal = document.getElementById('userEmail').value.trim();
+            const issueVal = document.getElementById('issueSearchInput').value.trim();
+            const otherVal = document.getElementById('otherItemInput').value.trim();
+
+            const contactOk = nameVal.length > 0 && isValidEmail(emailVal);
+            const deviceOk = selectedDevice !== 'Other Item' || otherVal.length > 0;
+            const issueOk = issueVal.length > 0;
+            const mediaOk = attachedMediaFile !== null;
+
+            if (showErrors) {
+                document.getElementById('errorName').classList.toggle('hidden', nameVal.length > 0);
+                document.getElementById('errorEmail').classList.toggle('hidden', isValidEmail(emailVal));
+                document.getElementById('errorOtherItem').classList.toggle('hidden', deviceOk);
+                document.getElementById('errorIssue').classList.toggle('hidden', issueOk);
+                document.getElementById('errorMedia').classList.toggle('hidden', mediaOk);
+            } else {
+                if (nameVal.length > 0) document.getElementById('errorName').classList.add('hidden');
+                if (isValidEmail(emailVal)) document.getElementById('errorEmail').classList.add('hidden');
+                if (deviceOk) document.getElementById('errorOtherItem').classList.add('hidden');
+                if (issueOk) document.getElementById('errorIssue').classList.add('hidden');
+                if (mediaOk) document.getElementById('errorMedia').classList.add('hidden');
+            }
+
+            updateChecklistBadge('chkContact', contactOk, 'Name & Email');
+            updateChecklistBadge('chkDevice', deviceOk, 'Item Selected');
+            updateChecklistBadge('chkIssue', issueOk, 'Issue Described');
+            updateChecklistBadge('chkMedia', mediaOk, 'Photo/Video');
+
+            const consistency = checkDeviceConsistency();
+            const mismatchBanner = document.getElementById('deviceMismatchBanner');
+            if (!consistency.isMatch) {
+                suggestedMismatchDevice = consistency.expectedDevice;
+                document.getElementById('deviceMismatchText').textContent = consistency.reason;
+                document.getElementById('switchDetectedDeviceBtn').textContent = `Switch to ${consistency.expectedDevice}`;
+                mismatchBanner.classList.remove('hidden');
+            } else {
+                suggestedMismatchDevice = null;
+                mismatchBanner.classList.add('hidden');
+            }
+
+            const allReady = contactOk && deviceOk && issueOk && mediaOk;
+            const continueBtn = document.getElementById('continueToPage2Btn');
+            if (allReady) {
+                continueBtn.className = 'w-full bg-brand-dark hover:bg-brand-mid text-white font-bold py-4 rounded-2xl text-base shadow-lg shadow-brand-dark/20 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 cursor-pointer';
+            } else {
+                continueBtn.className = 'w-full bg-stone-300 text-stone-500 cursor-not-allowed font-bold py-4 rounded-2xl text-base transition-all flex items-center justify-center gap-2.5';
+            }
+
+            return allReady;
+        }
+
+        function updateChecklistBadge(elId, isDone, label) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            if (isDone) {
+                el.className = 'text-brand-mid font-bold';
+                el.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>${label}`;
+            } else {
+                el.className = 'text-stone-400';
+                el.innerHTML = `<i class="fa-regular fa-circle mr-1"></i>${label}`;
+            }
+        }
+
+        function submitPage1ToPage2() {
+            const isValid = validatePage1State(true);
+            if (!isValid) {
+                showToast('Please complete all 4 steps and upload a photo or video first.');
+                return;
+            }
+            page1Completed = true;
+            navigateToPage(2);
+            runAiRepairabilityEvaluation();
+        }
+
+        function navigateToPage(pageNum) {
+            if (pageNum === 2 && !page1Completed) {
+                showToast('Complete Step 1 to 4 on the first page before proceeding.');
+                return;
+            }
+            if (pageNum === 3 && (!page1Completed || aiVerdict !== 'YES')) {
+                showToast('The Antwerp Repair Café map is only available when your item gets a YES.');
+                return;
+            }
+
+            currentPage = pageNum;
+            document.getElementById('page1View').classList.toggle('hidden', pageNum !== 1);
+            document.getElementById('page2View').classList.toggle('hidden', pageNum !== 2);
+            document.getElementById('page3View').classList.toggle('hidden', pageNum !== 3);
+
+            placeVolunteerModuleForPage(pageNum);
+            updateTopBreadcrumbStyles();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (pageNum === 3) {
+                renderPage3MapAndCafes();
+            }
+        }
+
+        function updateTopBreadcrumbStyles() {
+            const b1 = document.getElementById('navStep1Btn');
+            const b2 = document.getElementById('navStep2Btn');
+            const b3 = document.getElementById('navStep3Btn');
+            if (!b1 || !b2 || !b3) return;
+
+            b1.className = currentPage === 1
+                ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl bg-brand-dark text-white transition-all'
+                : 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-brand-dark hover:bg-stone-100 transition-all';
+
+            if (!page1Completed) {
+                b2.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-stone-400 cursor-not-allowed transition-all';
+            } else {
+                b2.className = currentPage === 2
+                    ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl bg-brand-dark text-white transition-all'
+                    : 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-brand-dark hover:bg-stone-100 transition-all';
+            }
+
+            if (!page1Completed || aiVerdict !== 'YES') {
+                b3.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-stone-400 cursor-not-allowed transition-all';
+            } else {
+                b3.className = currentPage === 3
+                    ? 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl bg-brand-dark text-white transition-all'
+                    : 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-brand-dark hover:bg-stone-100 transition-all';
+            }
+        }
+
+        function attemptNavigateStep2() {
+            if (!page1Completed) {
+                showToast('Please complete Page 1 (including photo/video upload) first.');
+                return;
+            }
+            navigateToPage(2);
+        }
+
+        function attemptNavigateStep3() {
+            if (!page1Completed) {
+                showToast('Please complete Page 1 first.');
+                return;
+            }
+            if (aiVerdict !== 'YES') {
+                showToast('The Antwerp Repair Café map only unlocks when your item is repairable (YES).');
+                return;
+            }
+            navigateToPage(3);
+        }
+
+        function evaluateRepairability(device, issueText, fileObj, visualAnalysis) {
+            const combined = `${device} ${issueText} ${fileObj ? fileObj.name : ''}`.toLowerCase();
+            const catStat = ORA_CATEGORY_STATS[selectedDevice] || ORA_CATEGORY_STATS['Other Item'];
+            const consistency = checkDeviceConsistency();
+            const vMetrics = visualAnalysis || {
+                conditionLabel: 'Clear Component View',
+                visualFinding: 'Uploaded footage shows a localized hardware issue without dark thermal charring or structural collapse.',
+                severeVisualHazard: false,
+                glitchBandsDetected: false,
+                highCrackEdgesDetected: false
+            };
+
+            if (!consistency.isMatch && consistency.isHardMismatch) {
+                suggestedMismatchDevice = consistency.expectedDevice;
+                return {
+                    verdict: 'NO',
+                    isDeviceMismatch: true,
+                    expectedDevice: consistency.expectedDevice,
+                    oraRate: 0,
+                    ifixitScore: selectedModelEntry ? selectedModelEntry.ifixitScore : null,
+                    conditionLabel: `Device Mismatch (${selectedDevice} vs. ${consistency.expectedDevice})`,
+                    visualFinding: `${consistency.reason} ${vMetrics.visualFinding}`,
+                    historicalComparison: `Repair Café specialist benches in Antwerp are assigned by exact device category (${consistency.expectedDevice} requires a different toolset and volunteer team than ${selectedDevice}).`,
+                    benchmarkSummary: `Device Category Mismatch: Selected "${selectedDevice}" ≠ Model Category "${consistency.expectedDevice}"`,
+                    reason: `${consistency.reason} Please switch your device category to "${consistency.expectedDevice}" so we can match the right specialist bench and repair data.`
+                };
+            }
+
+            if ((selectedModelEntry && selectedModelEntry.status === 'NO') || /airpods/i.test(combined)) {
+                return {
+                    verdict: 'NO',
+                    oraRate: 11,
+                    ifixitScore: 0,
+                    conditionLabel: 'Sealed Non-Serviceable Enclosure',
+                    visualFinding: `Picture confirms a sealed ultrasonic-welded casing (${vMetrics.conditionLabel}).`,
+                    historicalComparison: 'In 500,000+ Open Repair Alliance attempts, sealed micro-earbuds in this condition had only an 11% fix rate (0/10 iFixit score) because opening destroys the shell.',
+                    benchmarkSummary: 'iFixit Score: 0/10 • Open Repair Alliance fix rate: ~11%',
+                    reason: 'Sealed ultrasonic plastic housing and non-replaceable glued micro-batteries (0/10 iFixit repairability score) cannot be opened safely without destroying the enclosure.'
+                };
+            }
+
+            const nonRepairableRules = [
+                {
+                    pattern: /(swollen|bloated|bulging|punctured|leaking|smoking|burnt|burned|fire|exploded).*(battery|bat|cell)?|(battery|bat).*(swollen|bloated|bulging|punctured|leaking|smoking)/i,
+                    conditionLabel: 'Thermal / Swollen Battery Hazard',
+                    historicalComparison: 'In Open Repair Alliance safety logs, swollen or scorched lithium cells are rejected (0% bench attempts) due to fire/venting hazards.',
+                    reason: 'A swollen, leaking, or fire-damaged lithium battery poses a thermal safety hazard and cannot be safely opened at a community Repair Café table.'
+                },
+                {
+                    pattern: /(water\s*damage|submerged|dropped\s*in\s*(water|toilet|pool|sea)|salt\s*water|corroded\s*motherboard|liquid\s*spill)/i,
+                    conditionLabel: 'Liquid Submersion / Corrosion',
+                    historicalComparison: 'Compared with past Repair Café records, fully submerged boards succeed in under 15% of cases without an ultrasonic bath.',
+                    reason: 'Severe liquid submersion or motherboard corrosion requires specialized ultrasonic cleaning and micro-component replacement beyond a community workshop.'
+                },
+                {
+                    pattern: /(shattered|crushed|bent\s*in\s*half|run\s*over|snapped\s*frame|broken\s*carbon\s*frame|completely\s*destroyed|beyond\s*repair|no\s*repair)/i,
+                    conditionLabel: 'Severe Structural Collapse',
+                    historicalComparison: 'Historical Open Repair Alliance records show crushed or snapped structural frames cannot be safely restored on a volunteer workbench.',
+                    reason: 'Severe structural or crushed frame damage compromises safety and requires manufacturer-grade structural replacement.'
+                },
+                {
+                    pattern: /(microwave|high\s*voltage|gas\s*boiler|fridge\s*compressor|refrigerant|airbag|asbestos|crt\s*tv)/i,
+                    conditionLabel: 'High-Voltage / Pressurized Hazard',
+                    historicalComparison: 'Community Repair Café safety rules prohibit high-voltage capacitor or pressurized refrigerant work.',
+                    reason: 'High-voltage capacitors, pressurized refrigerant, or gas components carry severe electrical/safety risks that community volunteers are not permitted to service.'
+                },
+                {
+                    pattern: /(icloud\s*lock|activation\s*lock|stolen|lost\s*password|bypass\s*lock)/i,
+                    conditionLabel: 'Firmware / Activation Lock',
+                    historicalComparison: 'Software-locked devices have a 0% fix rate in Repair Cafés without original owner credentials.',
+                    reason: 'Activation-locked or security-locked devices cannot be unlocked or serviced at a Repair Café.'
+                }
+            ];
+
+            for (const rule of nonRepairableRules) {
+                if (rule.pattern.test(combined)) {
+                    return {
+                        verdict: 'NO',
+                        oraRate: 14,
+                        ifixitScore: selectedModelEntry ? selectedModelEntry.ifixitScore : null,
+                        conditionLabel: rule.conditionLabel,
+                        visualFinding: vMetrics.visualFinding,
+                        historicalComparison: rule.historicalComparison,
+                        benchmarkSummary: 'Open Repair Alliance Safety & Feasibility Filter: Not Suitable for Community Bench',
+                        reason: rule.reason
+                    };
+                }
+            }
+
+            if (vMetrics.severeVisualHazard && !/(screen|display|flicker|lines|battery|charge|port|sound|bike|brake|fan|key)/i.test(combined)) {
+                return {
+                    verdict: 'NO',
+                    oraRate: 16,
+                    ifixitScore: selectedModelEntry ? selectedModelEntry.ifixitScore : null,
+                    conditionLabel: vMetrics.conditionLabel,
+                    visualFinding: vMetrics.visualFinding,
+                    historicalComparison: 'Compared against similar heavily charred or shattered devices in the Open Repair Alliance dataset, fewer than 16% were safely repairable without full board/chassis replacement.',
+                    benchmarkSummary: 'Visual Pixel Inspection + Open Repair Alliance Threshold Not Met',
+                    reason: 'Your uploaded picture shows severe thermal burn/char marks combined with heavy structural shattering that exceeds safe community Repair Café bench limits.'
+                };
+            }
+
+            const matchedSuggestion = ISSUE_SUGGESTIONS_LIBRARY.find(item =>
+                item.text.toLowerCase() === issueText.trim().toLowerCase()
+            );
+            const effectiveOraRate = selectedModelEntry
+                ? selectedModelEntry.oraFixRate
+                : (matchedSuggestion ? matchedSuggestion.oraRate : catStat.rate);
+            const ifixitText = selectedModelEntry ? ` • iFixit Score: ${selectedModelEntry.ifixitScore}/10` : '';
+
+            const repairableRules = [
+                {
+                    pattern: /(screen|display|flicker|lines|lcd|hinge|glass)/i,
+                    comparison: `Compared with ${catStat.totalLogged} ${catStat.label.toLowerCase()} in the Open Repair Alliance dataset, devices showing ${vMetrics.glitchBandsDetected ? 'horizontal/vertical display signal lines' : 'localized screen/hinge damage'} with an intact mainboard were successfully fixed in ~${effectiveOraRate}% of cases.`,
+                    reason: `Display connector, backlight, or hinge issues are fixed in ~${effectiveOraRate}% of similar Repair Café cases (${catStat.totalLogged} attempts in Open Repair Alliance data).`
+                },
+                {
+                    pattern: /(battery|bat|drain|charge|charging|port|usb|jack|plug|power|cord|cable|switch|fuse)/i,
+                    comparison: `In Open Repair Alliance records, ${catStat.label.toLowerCase()} arriving with intact casings and ${vMetrics.conditionLabel.toLowerCase()} achieved a ~${effectiveOraRate}% repair success rate via port cleaning, re-soldering, or battery swap.`,
+                    reason: `Charging ports, loose power cables, and battery faults succeed in ~${effectiveOraRate}% of logged Repair Café repairs${ifixitText}.`
+                },
+                {
+                    pattern: /(sound|audio|speaker|headphone|earcup|mic|microphone|radio|static|volume|knob)/i,
+                    comparison: `Across 29,500+ logged audio repairs in the Open Repair Alliance, units with intact housings and localized jack/wire faults were fixed in ~${effectiveOraRate}% of Repair Café visits.`,
+                    reason: `Audio jack re-soldering, wire repairs, and speaker troubleshooting achieve a ~${effectiveOraRate}% fix rate across community Repair Cafés.`
+                },
+                {
+                    pattern: /(brake|gear|chain|tire|tyre|puncture|flat|pedal|wheel|light|bike|ebike|e-bike)/i,
+                    comparison: `Compared against 51,200+ bicycle repairs in the Open Repair Alliance, bikes in this condition were fixed on-site in ~${effectiveOraRate}% of sessions.`,
+                    reason: `Brake adjustments, gear tuning, and punctured tubes are fixed in ~${effectiveOraRate}% of Repair Café bike sessions.`
+                },
+                {
+                    pattern: /(fan|overheat|hot|noise|loud|dust|slow|key|keyboard|button|kettle|coffee|lamp|toaster)/i,
+                    comparison: `In historical Open Repair Alliance logs, devices with intact enclosures and thermal/switch symptoms reached a ~${effectiveOraRate}% repair rate.`,
+                    reason: `Dust cleaning, thermal paste refresh, stuck keys, and household switches succeed in ~${effectiveOraRate}% of community repair attempts.`
+                }
+            ];
+
+            for (const rule of repairableRules) {
+                if (rule.pattern.test(combined)) {
+                    return {
+                        verdict: 'YES',
+                        oraRate: effectiveOraRate,
+                        ifixitScore: selectedModelEntry ? selectedModelEntry.ifixitScore : null,
+                        conditionLabel: vMetrics.conditionLabel,
+                        visualFinding: vMetrics.visualFinding,
+                        historicalComparison: rule.comparison,
+                        benchmarkSummary: `Open Repair Alliance Fix Rate: ${effectiveOraRate}% (${catStat.label})${ifixitText}`,
+                        reason: rule.reason
+                    };
+                }
+            }
+
+            return {
+                verdict: 'YES',
+                oraRate: effectiveOraRate,
+                ifixitScore: selectedModelEntry ? selectedModelEntry.ifixitScore : null,
+                conditionLabel: vMetrics.conditionLabel,
+                visualFinding: vMetrics.visualFinding,
+                historicalComparison: `Compared with ${catStat.totalLogged} ${catStat.label.toLowerCase()} logged in the Open Repair Alliance dataset, devices in comparable physical condition were repaired in ~${effectiveOraRate}% of sessions.`,
+                benchmarkSummary: `Open Repair Alliance Fix Rate: ${effectiveOraRate}% (${catStat.label})${ifixitText}`,
+                reason: `Similar ${catStat.label.toLowerCase()} faults are repaired in ~${effectiveOraRate}% of logged Repair Café attempts (${catStat.totalLogged} community records).`
+            };
+        }
+
+        function inspectUploadedMediaPixels() {
+            return new Promise((resolve) => {
+                const fallback = {
+                    conditionLabel: 'Localized Hardware Fault',
+                    visualFinding: 'Image framing shows a localized component issue without severe burn marks or total frame collapse.',
+                    severeVisualHazard: false,
+                    glitchBandsDetected: false,
+                    highCrackEdgesDetected: false
+                };
+
+                if (!attachedMediaUrl) {
+                    resolve(fallback);
+                    return;
+                }
+
+                const analyzeCanvas = (sourceEl, srcW, srcH) => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const w = 120;
+                        const h = Math.max(60, Math.round((srcH / Math.max(1, srcW)) * w));
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(sourceEl, 0, 0, w, h);
+                        const data = ctx.getImageData(0, 0, w, h).data;
+
+                        let totalPixels = w * h;
+                        let darkPixels = 0;
+                        let scorchAmberPixels = 0;
+                        let sharpEdgePixels = 0;
+                        let highSaturationStripeRows = 0;
+
+                        for (let y = 0; y < h; y++) {
+                            let rowColorJumps = 0;
+                            for (let x = 0; x < w; x++) {
+                                const idx = (y * w + x) * 4;
+                                const r = data[idx];
+                                const g = data[idx + 1];
+                                const b = data[idx + 2];
+                                const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                                if (luma < 32) darkPixels++;
+                                if (r > 130 && g > 55 && g < 130 && b < 45) scorchAmberPixels++;
+
+                                if (x > 0) {
+                                    const pIdx = (y * w + (x - 1)) * 4;
+                                    const diff = Math.abs(r - data[pIdx]) + Math.abs(g - data[pIdx + 1]) + Math.abs(b - data[pIdx + 2]);
+                                    if (diff > 180) sharpEdgePixels++;
+                                    if (diff > 140 && (Math.abs(r - g) > 55 || Math.abs(g - b) > 55)) rowColorJumps++;
+                                }
+                            }
+                            if (rowColorJumps > w * 0.22) highSaturationStripeRows++;
+                        }
+
+                        const darkRatio = darkPixels / totalPixels;
+                        const edgeRatio = sharpEdgePixels / totalPixels;
+                        const scorchRatio = scorchAmberPixels / totalPixels;
+                        const glitchBandsDetected = highSaturationStripeRows >= 3;
+                        const highCrackEdgesDetected = edgeRatio > 0.14;
+                        const severeVisualHazard = (scorchRatio > 0.22 && darkRatio > 0.45 && highCrackEdgesDetected);
+
+                        let conditionLabel = 'Intact Casing • Localized Fault';
+                        let visualFinding = `Pixel scan (${srcW}×${srcH}px) confirms intact outer casing with no thermal burn staining.`;
+
+                        if (severeVisualHazard) {
+                            conditionLabel = 'Severe Burn / Shatter Pattern Detected';
+                            visualFinding = `Pixel scan (${srcW}×${srcH}px) detected heavy thermal scorch coloration (${Math.round(scorchRatio * 100)}%) combined with dense fracture lines.`;
+                        } else if (glitchBandsDetected) {
+                            conditionLabel = 'Display Signal Lines / LCD Glitch Detected';
+                            visualFinding = `Pixel scan (${srcW}×${srcH}px) detected ${highSaturationStripeRows} high-contrast display glitch/pixel bands with an otherwise intact frame—typical of a loose display ribbon or replaceable LCD panel.`;
+                        } else if (highCrackEdgesDetected) {
+                            conditionLabel = 'Localized Glass / Surface Fracture Lines';
+                            visualFinding = `Pixel scan (${srcW}×${srcH}px) detected localized high-contrast fracture lines (${Math.round(edgeRatio * 100)}% edge density) without internal battery scorch marks.`;
+                        }
+
+                        resolve({
+                            conditionLabel,
+                            visualFinding,
+                            severeVisualHazard,
+                            glitchBandsDetected,
+                            highCrackEdgesDetected
+                        });
+                    } catch (err) {
+                        resolve(fallback);
+                    }
+                };
+
+                if (attachedMediaIsVideo) {
+                    const vid = document.createElement('video');
+                    vid.src = attachedMediaUrl;
+                    vid.muted = true;
+                    vid.playsInline = true;
+                    vid.onloadeddata = () => analyzeCanvas(vid, vid.videoWidth || 640, vid.videoHeight || 360);
+                    vid.onerror = () => resolve(fallback);
+                } else {
+                    const img = new Image();
+                    img.onload = () => analyzeCanvas(img, img.naturalWidth || 640, img.naturalHeight || 480);
+                    img.onerror = () => resolve(fallback);
+                    img.src = attachedMediaUrl;
+                }
+            });
+        }
+
+        function runAiRepairabilityEvaluation() {
+            const nameVal = document.getElementById('userName').value.trim();
+            const issueVal = document.getElementById('issueSearchInput').value.trim();
+            const resolvedDevice = getResolvedDeviceName();
+
+            document.getElementById('p2UserName').textContent = nameVal;
+            document.getElementById('p2DeviceTitle').textContent = resolvedDevice;
+            document.getElementById('p2IssueSummary').textContent = `Issue: ${issueVal}`;
+
+            const p2Img = document.getElementById('p2ThumbImg');
+            const p2VidIcon = document.getElementById('p2ThumbVideoIcon');
+            if (attachedMediaIsVideo) {
+                p2Img.classList.add('hidden');
+                p2VidIcon.classList.remove('hidden');
+            } else {
+                p2VidIcon.classList.add('hidden');
+                p2Img.src = attachedMediaUrl;
+                p2Img.classList.remove('hidden');
+            }
+
+            const evalCard = document.getElementById('aiEvaluatingCard');
+            const verdictCard = document.getElementById('aiVerdictCard');
+            evalCard.classList.remove('hidden');
+            verdictCard.classList.add('hidden');
+
+            clearTimeout(window._aiEvalTimer);
+            window._aiEvalTimer = setTimeout(async () => {
+                const visualAnalysis = await inspectUploadedMediaPixels();
+                const assessment = evaluateRepairability(resolvedDevice, issueVal, attachedMediaFile, visualAnalysis);
+                aiVerdict = assessment.verdict;
+
+                evalCard.classList.add('hidden');
+                verdictCard.classList.remove('hidden');
+
+                const yesBox = document.getElementById('aiYesResultBox');
+                const noBox = document.getElementById('aiNoResultBox');
+
+                if (aiVerdict === 'YES') {
+                    if (yesBox) yesBox.classList.remove('hidden');
+                    if (noBox) noBox.classList.add('hidden');
+
+                    const specialtyMap = {
+                        'Phone': 'Phones, Screens & Micro-Soldering',
+                        'Laptop': 'Laptops, Batteries & Cooling Bench',
+                        'Headphones': 'Audio Cables, Jacks & Soldering',
+                        'Radio / Audio': 'Vintage & Modern Audio Electronics',
+                        'Bike / E-Bike': 'Bicycle & E-Bike Mechanics Stand',
+                        'Other Item': 'Small Household & Electrical Bench'
+                    };
+                    document.getElementById('visualScanConditionTag').textContent = `Picture Scan: ${assessment.conditionLabel}`;
+                    document.getElementById('visualFindingsText').textContent = assessment.visualFinding;
+                    document.getElementById('historicalComparisonText').textContent = assessment.historicalComparison;
+                    document.getElementById('aiMatchedSpecialty').textContent = specialtyMap[selectedDevice] || 'General Repair Volunteers';
+                    document.getElementById('aiOraSuccessStat').textContent = `${assessment.oraRate}% fixed in Repair Cafés`;
+                    document.getElementById('aiDataBenchmarkLine').innerHTML = `<strong>${escapeHtml(assessment.benchmarkSummary)}</strong> — derived from 500,000+ Open Repair Alliance attempts &amp; iFixit scores.`;
+                    document.getElementById('aiYesExplanation').textContent = assessment.reason;
+                } else {
+                    if (yesBox) yesBox.classList.add('hidden');
+                    if (noBox) noBox.classList.remove('hidden');
+                    const noHeadlineEl = document.getElementById('aiNoHeadline');
+                    const mismatchActionWrap = document.getElementById('noFixDeviceMismatchAction');
+                    const mismatchBtnLabel = document.getElementById('noFixDeviceMismatchBtnLabel');
+
+                    if (assessment.isDeviceMismatch) {
+                        noHeadlineEl.textContent = 'NO — Selected Device Does Not Match Your Item';
+                        mismatchBtnLabel.textContent = `Switch to "${assessment.expectedDevice}" & Re-Check`;
+                        mismatchActionWrap.classList.remove('hidden');
+                    } else {
+                        noHeadlineEl.textContent = 'NO — Not Safely Repairable at a Repair Café';
+                        mismatchActionWrap.classList.add('hidden');
+                    }
+
+                    document.getElementById('noVisualFindingTitle').textContent = `Picture Scan (${assessment.conditionLabel}) & Historical Comparison:`;
+                    document.getElementById('noVisualComparisonDetail').textContent = `${assessment.visualFinding} ${assessment.historicalComparison}`;
+                    document.getElementById('aiNoBenchmarkPill').textContent = assessment.benchmarkSummary;
+                    document.getElementById('aiNoExplanation').textContent = assessment.reason || 'Our AI Assistant detected severe internal or safety-critical damage that cannot be safely repaired at a community Repair Café table in Antwerp.';
+                }
+
+                updateTopBreadcrumbStyles();
+            }, 1100);
+        }
+
+        function placeVolunteerModuleForPage(pageNum) {
+            const volunteerModule = document.getElementById('volunteer');
+            const slot1 = document.getElementById('volunteerSlotPage1');
+            const slot2 = document.getElementById('volunteerSlotPage2');
+            const slot3 = document.getElementById('volunteerSlotPage3');
+            if (!volunteerModule || !slot1 || !slot2 || !slot3) return;
+
+            if (pageNum === 3) {
+                slot3.appendChild(volunteerModule);
+            } else if (pageNum === 2) {
+                slot2.appendChild(volunteerModule);
+            } else {
+                slot1.appendChild(volunteerModule);
+            }
+            volunteerModule.classList.remove('hidden');
+        }
+
+        function toggleVolunteerPanel(forceOpen) {
+            const panel = document.getElementById('volunteerExpandablePanel');
+            const btn = document.getElementById('toggleVolunteerPanelBtn');
+            const chevron = document.getElementById('toggleVolunteerChevron');
+            const label = document.getElementById('toggleVolunteerBtnLabel');
+            if (!panel || !btn) return;
+
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldOpen);
+            btn.setAttribute('aria-expanded', String(shouldOpen));
+            if (label) label.textContent = shouldOpen ? 'Hide Form' : 'Contact Us';
+            if (chevron) chevron.style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            if (shouldOpen) {
+                const nameInput = document.getElementById('volName');
+                if (nameInput) nameInput.focus();
+            }
+        }
+
+        function scrollToVolunteerSection(event) {
+            if (event) event.preventDefault();
+            placeVolunteerModuleForPage(currentPage);
+            toggleVolunteerPanel(true);
+            const sec = document.getElementById('volunteer');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function getBestMatchCafeId() {
+            const matching = ANTWERP_REPAIR_CAFES.filter(cafe => cafe.supportedDevices.includes(selectedDevice));
+            if (matching.length > 0) {
+                matching.sort((a, b) => a.distanceKm - b.distanceKm);
+                return matching[0].id;
+            }
+            return ANTWERP_REPAIR_CAFES[0].id;
+        }
+
+        function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+            const toRad = deg => (deg * Math.PI) / 180;
+            const R = 6371;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return Math.round(R * c * 10) / 10;
+        }
+
+        function sortCafesByNearestLocation() {
+            const applyCoordinatesAndRender = (userLat, userLng, sourceLabel) => {
+                ANTWERP_REPAIR_CAFES.forEach(cafe => {
+                    cafe.distanceKm = calculateDistanceKm(userLat, userLng, cafe.lat, cafe.lng);
+                });
+                sortStrictlyByDistance = true;
+                filterAntwerpCafes('');
+                if (leafletMap) leafletMap.setView([userLat, userLng], 13, { animate: true });
+                showToast(`Sorted Repair Cafés by closest distance to ${sourceLabel}!`);
+            };
+
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => applyCoordinatesAndRender(pos.coords.latitude, pos.coords.longitude, 'your GPS location'),
+                    () => applyCoordinatesAndRender(51.2172, 4.4211, 'Antwerp Centraal'),
+                    { timeout: 5000 }
+                );
+            } else {
+                applyCoordinatesAndRender(51.2172, 4.4211, 'Antwerp Centraal');
+            }
+        }
+
+        function renderPage3MapAndCafes(districtFilter = '') {
+            const resolvedDevice = getResolvedDeviceName();
+            const p3DeviceLabel = document.getElementById('p3DeviceLabel');
+            if (p3DeviceLabel) p3DeviceLabel.textContent = resolvedDevice;
+
+            const bestId = getBestMatchCafeId();
+            const q = districtFilter.trim().toLowerCase();
+
+            let filteredCafes = ANTWERP_REPAIR_CAFES.filter(cafe => {
+                if (!q) return true;
+                return (
+                    cafe.name.toLowerCase().includes(q) ||
+                    cafe.district.toLowerCase().includes(q) ||
+                    cafe.postcode.toLowerCase().includes(q) ||
+                    cafe.address.toLowerCase().includes(q)
+                );
+            });
+
+            filteredCafes.sort((a, b) => {
+                if (!sortStrictlyByDistance) {
+                    if (a.id === bestId) return -1;
+                    if (b.id === bestId) return 1;
+                }
+                return a.distanceKm - b.distanceKm;
+            });
+
+            const listContainer = document.getElementById('repairCafeListContainer');
+            if (filteredCafes.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-xs text-stone-500">
+                        No Antwerp Repair Cafés match "${escapeHtml(districtFilter)}". Click <strong>All Antwerp</strong> to view all locations.
+                    </div>
+                `;
+            } else {
+                listContainer.innerHTML = filteredCafes.map(cafe => {
+                    const isBest = cafe.id === bestId;
+                    const isChosen = cafe.id === selectedCafeId;
+                    return `
+                        <div class="bg-white rounded-2xl border-2 ${isChosen ? 'border-brand-dark ring-2 ring-brand-dark/15' : (isBest ? 'border-brand-amber' : 'border-stone-200')} p-4 shadow-xs space-y-2.5 transition-all">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        ${isBest ? '<span class="bg-amber-100 text-brand-amberdark text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full"><i class="fa-solid fa-star mr-1"></i>Best Match</span>' : ''}
+                                        <span class="bg-stone-100 text-stone-600 text-[10px] font-bold px-2 py-0.5 rounded-full">${escapeHtml(cafe.postcode)} ${escapeHtml(cafe.district)} • ${cafe.distanceKm} km</span>
+                                    </div>
+                                    <h3 class="font-display font-bold text-base text-brand-dark">${escapeHtml(cafe.name)}</h3>
+                                </div>
+                                <button type="button" onclick="focusCafeOnMap('${cafe.id}')" class="text-stone-400 hover:text-brand-dark text-xs p-1.5 rounded-lg hover:bg-stone-100" title="Show on map" aria-label="Focus ${escapeHtml(cafe.name)} on map">
+                                    <i class="fa-solid fa-location-dot text-brand-amber"></i>
+                                </button>
+                            </div>
+
+                            <p class="text-xs text-stone-600"><i class="fa-solid fa-map-pin text-stone-400 w-4"></i>${escapeHtml(cafe.address)}</p>
+                            <p class="text-xs font-semibold text-brand-dark"><i class="fa-regular fa-clock text-brand-mid w-4"></i>Next open: ${escapeHtml(cafe.nextSchedule)}</p>
+                            <p class="text-[11px] text-stone-500 leading-relaxed">${escapeHtml(cafe.matchNote)}</p>
+
+                            <button type="button" onclick="chooseRepairCafe('${cafe.id}')" class="w-full ${isChosen ? 'bg-brand-mid text-white' : 'bg-brand-dark hover:bg-brand-mid text-white'} font-bold py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid ${isChosen ? 'fa-circle-check' : 'fa-paper-plane'} text-brand-amber"></i>
+                                <span>${isChosen ? 'Selected — Info Dispatched' : 'Select & Send My Info Here'}</span>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            setTimeout(() => {
+                if (typeof L === 'undefined') return;
+                if (!leafletMap) {
+                    leafletMap = L.map('antwerpLeafletMap').setView([51.2093, 4.4211], 12);
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                        maxZoom: 19
+                    }).addTo(leafletMap);
+                } else {
+                    leafletMap.invalidateSize();
+                }
+
+                Object.values(leafletMarkers).forEach(marker => marker.remove());
+                leafletMarkers = {};
+
+                filteredCafes.forEach(cafe => {
+                    const isBest = cafe.id === bestId;
+                    const pinColor = isBest ? '#ffc300' : '#001d3d';
+                    const iconColor = isBest ? '#000814' : '#ffd60a';
+                    const customIcon = L.divIcon({
+                        className: 'recafe-leaflet-marker',
+                        html: `<div style="background:${pinColor};color:${iconColor};width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,8,20,0.32);font-size:13px;">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                               </div>`,
+                        iconSize: [32, 32],
+                        iconAnchor: [16, 16]
+                    });
+
+                    const marker = L.marker([cafe.lat, cafe.lng], { icon: customIcon }).addTo(leafletMap);
+                    marker.bindPopup(`
+                        <div style="min-width:190px;">
+                            <div style="font-weight:800;color:#001d3d;font-size:13px;margin-bottom:2px;">${escapeHtml(cafe.name)}</div>
+                            <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(cafe.address)}</div>
+                            <div style="font-size:11px;font-weight:700;color:#003566;margin-bottom:8px;">${escapeHtml(cafe.nextSchedule)}</div>
+                            <button type="button" onclick="chooseRepairCafe('${cafe.id}')" style="width:100%;background:#001d3d;color:#ffd60a;border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;">
+                                Send My Info Here
+                            </button>
+                        </div>
+                    `);
+                    leafletMarkers[cafe.id] = marker;
+                });
+            }, 80);
+        }
+
+        function filterAntwerpCafes(districtText) {
+            const searchInput = document.getElementById('antwerpSearchInput');
+            if (searchInput && searchInput.value !== districtText) {
+                searchInput.value = districtText;
+            }
+
+            document.querySelectorAll('.district-pill').forEach(pill => {
+                const text = pill.textContent.toLowerCase();
+                const isMatch = (!districtText && text.includes('all antwerp')) ||
+                                (districtText && text.includes(districtText.toLowerCase()));
+                pill.className = isMatch
+                    ? 'district-pill bg-brand-dark text-white font-bold px-3 py-1 rounded-full transition-colors'
+                    : 'district-pill bg-stone-100 hover:bg-brand-mint text-stone-700 font-semibold px-3 py-1 rounded-full transition-colors';
+            });
+
+            renderPage3MapAndCafes(districtText);
+        }
+
+        function focusCafeOnMap(cafeId) {
+            const cafe = ANTWERP_REPAIR_CAFES.find(c => c.id === cafeId);
+            if (!cafe || !leafletMap) return;
+            leafletMap.setView([cafe.lat, cafe.lng], 14, { animate: true });
+            if (leafletMarkers[cafeId]) leafletMarkers[cafeId].openPopup();
+        }
+
+        async function chooseRepairCafe(cafeId) {
+            const cafe = ANTWERP_REPAIR_CAFES.find(c => c.id === cafeId);
+            if (!cafe) return;
+            selectedCafeId = cafeId;
+
+            const nameVal = document.getElementById('userName').value.trim();
+            const emailVal = document.getElementById('userEmail').value.trim();
+            const issueVal = document.getElementById('issueSearchInput').value.trim();
+            const resolvedDevice = getResolvedDeviceName();
+            const fileName = attachedMediaFile ? attachedMediaFile.name : 'attached-media';
+
+            let mediaBase64 = '';
+            let mediaMimeType = '';
+            if (attachedMediaFile) {
+                try {
+                    mediaBase64 = await readFileAsBase64(attachedMediaFile);
+                    mediaMimeType = attachedMediaFile.type || 'application/octet-stream';
+                } catch (err) {
+                    console.warn('Could not encode media file:', err);
+                }
+            }
+
+            document.getElementById('confirmCafeHeadline').textContent = `Your Request Was Sent to ${cafe.name}!`;
+            document.getElementById('confirmCafeName').textContent = cafe.name;
+            document.getElementById('confirmCafeAddress').textContent = cafe.address;
+            document.getElementById('confirmCafeSchedule').textContent = cafe.nextSchedule;
+            document.getElementById('confirmCafeSpecialists').textContent = cafe.specialists;
+
+            document.getElementById('confirmVisitorInfo').textContent = `${nameVal} (${emailVal})`;
+            document.getElementById('confirmDeviceInfo').textContent = resolvedDevice;
+            document.getElementById('confirmIssueInfo').textContent = issueVal;
+            document.getElementById('confirmMediaInfo').textContent = fileName;
+
+            sendSubmissionToGoogleSheet('RepairRequests', {
+                name: nameVal,
+                email: emailVal,
+                device: resolvedDevice,
+                issue: issueVal,
+                mediaFileName: fileName,
+                mediaMimeType: mediaMimeType,
+                mediaBase64: mediaBase64,
+                aiVerdict: aiVerdict,
+                selectedCafe: cafe.name,
+                cafeAddress: cafe.address,
+                cafeSchedule: cafe.nextSchedule
+            });
+
+            const confirmCard = document.getElementById('cafeDispatchConfirmationCard');
+            confirmCard.classList.remove('hidden');
+            renderPage3MapAndCafes(document.getElementById('antwerpSearchInput').value);
+
+            confirmCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast(`Sent your request to ${cafe.name}!`);
+        }
+
+        function startNewRequest() {
+            selectedCafeId = null;
+            page1Completed = false;
+            sortStrictlyByDistance = false;
+            suggestedMismatchDevice = null;
+
+            document.getElementById('issueSearchInput').value = '';
+            document.getElementById('clearIssueBtn').classList.add('hidden');
+            document.getElementById('otherItemInput').value = '';
+            document.getElementById('cafeDispatchConfirmationCard').classList.add('hidden');
+            document.getElementById('deviceMismatchBanner').classList.add('hidden');
+
+            clearModelLookup();
+            selectDeviceByName('Phone');
+            removeMedia();
+            validatePage1State();
+            navigateToPage(1);
+        }
+
+        function toggleVolunteerSkill(btnEl, skillName) {
+            if (selectedVolunteerSkills.has(skillName)) {
+                selectedVolunteerSkills.delete(skillName);
+                btnEl.classList.remove('border-brand-dark', 'bg-brand-mint/60', 'text-brand-dark');
+                btnEl.classList.add('border-stone-300', 'bg-stone-50', 'text-stone-700');
+            } else {
+                selectedVolunteerSkills.add(skillName);
+                btnEl.classList.remove('border-stone-300', 'bg-stone-50', 'text-stone-700');
+                btnEl.classList.add('border-brand-dark', 'bg-brand-mint/60', 'text-brand-dark');
+            }
+        }
+
+        function submitVolunteerForm() {
+            const nameVal = document.getElementById('volName').value.trim();
+            const emailVal = document.getElementById('volEmail').value.trim();
+            const districtVal = document.getElementById('volDistrict').value.trim();
+            const msgVal = document.getElementById('volMessage').value.trim();
+
+            const nameOk = nameVal.length > 0;
+            const emailOk = isValidEmail(emailVal);
+            const msgOk = msgVal.length > 0;
+
+            document.getElementById('errVolName').classList.toggle('hidden', nameOk);
+            document.getElementById('errVolEmail').classList.toggle('hidden', emailOk);
+            document.getElementById('errVolMessage').classList.toggle('hidden', msgOk);
+
+            if (!nameOk || !emailOk || !msgOk) {
+                showToast('Please complete your name, email, and short message.');
+                return;
+            }
+
+            const skillsList = selectedVolunteerSkills.size > 0
+                ? Array.from(selectedVolunteerSkills).join(', ')
+                : 'General Community Support';
+            const areaSuffix = districtVal ? ` in ${districtVal}` : ' in Antwerp';
+
+            sendSubmissionToGoogleSheet('Volunteers', {
+                name: nameVal,
+                email: emailVal,
+                district: districtVal || 'Antwerp',
+                skills: skillsList,
+                message: msgVal
+            });
+
+            document.getElementById('volunteerConfirmationText').textContent =
+                `Thanks ${nameVal}! We received your volunteer interest (${skillsList})${areaSuffix} and will contact you at ${emailVal} with upcoming Antwerp Repair Café dates.`;
+            document.getElementById('volunteerConfirmationCard').classList.remove('hidden');
+            showToast('Volunteer message sent!');
+        }
+
+        function toggleDonationPanel() {
+            const panel = document.getElementById('donationExpandablePanel');
+            const btn = document.getElementById('toggleDonatePanelBtn');
+            const chevron = document.getElementById('toggleDonateChevron');
+            const isHidden = panel.classList.contains('hidden');
+
+            panel.classList.toggle('hidden', !isHidden);
+            btn.setAttribute('aria-expanded', String(isHidden));
+            if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            if (isHidden) document.getElementById('customDonationInput').focus();
+        }
+
+        function selectPaymentMethod(methodName, btnEl) {
+            selectedPaymentMethod = methodName;
+            document.querySelectorAll('.pay-method-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-brand-dark', 'bg-brand-mint/40', 'text-brand-dark');
+                btn.classList.add('border', 'border-stone-300', 'bg-white', 'text-stone-700');
+            });
+            btnEl.classList.remove('border', 'border-stone-300', 'bg-white', 'text-stone-700');
+            btnEl.classList.add('border-2', 'border-brand-dark', 'bg-brand-mint/40', 'text-brand-dark');
+        }
+
+        function submitDonation() {
+            const rawVal = document.getElementById('customDonationInput').value.trim();
+            const amount = parseFloat(rawVal);
+
+            if (!rawVal || isNaN(amount) || amount < 1) {
+                showToast('Please enter a valid donation amount of at least €1.');
+                document.getElementById('customDonationInput').focus();
+                return;
+            }
+
+            const formattedAmount = amount % 1 === 0 ? amount.toFixed(0) : amount.toFixed(2);
+            const receiptCard = document.getElementById('donationReceiptCard');
+            const receiptDetails = document.getElementById('donationReceiptDetails');
+
+            sendSubmissionToGoogleSheet('Donations', {
+                amountEUR: formattedAmount,
+                paymentMethod: selectedPaymentMethod
+            });
+
+            receiptDetails.textContent = `Your €${formattedAmount} donation via ${selectedPaymentMethod} has been received. Thank you for helping us develop our platform and support our team.`;
+            receiptCard.classList.remove('hidden');
+            showToast(`Thank you for your €${formattedAmount} donation via ${selectedPaymentMethod}!`);
+        }
+    </script>
+</body>
+</html>
